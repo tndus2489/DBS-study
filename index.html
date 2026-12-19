@@ -871,6 +871,48 @@
   .hl-inline-chip.c-purple { background: var(--hl-purple); }
   .hl-inline-chip.c-khaki { background: var(--hl-khaki); }
 
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      background: #FFFFFF !important;
+      color: #111214 !important;
+    }
+    .app {
+      padding: 0 !important;
+      max-width: 100% !important;
+    }
+    .week-strip-wrap,
+    .main-nav,
+    .hl-floating-bar,
+    #metaEditor,
+    #toggleMetaBtn,
+    #saveBadge,
+    #wideSummaryBtn,
+    #printPdfBtn,
+    #passageCol,
+    #studyModeBox,
+    .week-manage-bar {
+      display: none !important;
+    }
+    .layout-grid {
+      display: block !important;
+    }
+    #studyCol,
+    #summaryModeBox {
+      display: block !important;
+      background: #FFFFFF !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+    .summary-day {
+      break-inside: avoid;
+      background: #F6F7F9 !important;
+    }
+  }
+
   /* Collapsible quick passage peek inside Study tab on mobile */
   .peek-box {
     background: var(--fill);
@@ -1422,6 +1464,10 @@
               <h2 class="card-title">월~일 전체 정리</h2>
               <p class="card-sub">형광펜 모음과 요일별 기록을 한눈에 보기</p>
             </div>
+            <button type="button" class="small-btn" id="printPdfBtn" style="color:var(--text); flex-shrink:0;">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+              <span>PDF 저장</span>
+            </button>
           </div>
           <div id="summaryContent"></div>
         </div>
@@ -1670,6 +1716,7 @@
   const passageCol = document.getElementById('passageCol');
   const studyCol = document.getElementById('studyCol');
   const wideSummaryBtn = document.getElementById('wideSummaryBtn');
+  const printPdfBtn = document.getElementById('printPdfBtn');
 
   const passageSubPills = document.getElementById('passageSubPills');
   const subPassageBtn = document.getElementById('subPassageBtn');
@@ -2770,6 +2817,10 @@
       sessionStorage.setItem(ACTIVE_MAIN_TAB_KEY, mainTab);
       renderMainTabs();
     });
+  });
+
+  printPdfBtn.addEventListener('click', () => {
+    window.print();
   });
 
   wideSummaryBtn.addEventListener('click', () => {
