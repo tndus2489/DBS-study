@@ -668,6 +668,47 @@
     line-height: 1.5;
   }
 
+  .about-modal-box {
+    background: var(--card);
+    color: var(--text);
+    border-radius: 20px;
+    padding: 20px 18px 16px;
+    max-width: 360px;
+    width: 100%;
+    text-align: left;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    max-height: 82vh;
+    overflow-y: auto;
+  }
+
+  .about-modal-title {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .about-modal-maker {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+
+  .about-modal-body {
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: var(--text);
+    margin: 0 0 16px;
+  }
+
+  .about-modal-body p {
+    margin: 0 0 11px;
+  }
+
+  .about-modal-body p:last-child {
+    margin-bottom: 0;
+  }
+
   .hl-color-panel {
     background: var(--fill);
     border-radius: 14px;
@@ -927,6 +968,7 @@
     #wideSummaryBtn,
     #printPdfBtn,
     #shareAppBtn,
+    #aboutAppBtn,
     .share-modal-backdrop,
     #passageCol,
     #studyModeBox,
@@ -1316,8 +1358,11 @@
         <svg class="top-pic" viewBox="0 0 28 28" aria-hidden="true" style="display:block;"><rect x="5" y="3" width="18" height="22" rx="3" fill="#FFD86B"/><rect x="5" y="3" width="5" height="22" rx="2" fill="#F5A623"/><rect x="12" y="9" width="8" height="1.8" rx="0.9" fill="#B97A1A"/><rect x="12" y="13" width="8" height="1.8" rx="0.9" fill="#B97A1A"/><rect x="12" y="17" width="5.5" height="1.8" rx="0.9" fill="#B97A1A"/></svg>
         <h1 class="top-title">DBS 성경연구</h1>
       </div>
-      <div style="display:flex; align-items:center; gap:6px;">
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
         <span class="save-badge" id="saveBadge">저장됨</span>
+        <button type="button" class="small-btn" id="aboutAppBtn" style="color:var(--text);">
+          <span>추가정보</span>
+        </button>
         <button type="button" class="small-btn" id="shareAppBtn" style="color:var(--text);">
           <span>앱 추천하기</span>
         </button>
@@ -1526,6 +1571,19 @@
     <div class="share-modal-box">
       <p class="share-modal-msg" id="shareModalMsg">링크가 복사 되었어요. 성경은 쉽다!</p>
       <button type="button" class="primary-btn" id="shareModalCloseBtn" style="width:100%; justify-content:center; min-height:40px;">확인</button>
+    </div>
+  </div>
+
+  <div class="share-modal-backdrop" id="aboutModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="about-modal-box">
+      <h2 class="about-modal-title" id="aboutModalTitle">DBS 성경연구 앱 이야기</h2>
+      <p class="about-modal-maker">만든이 · 성도 김수연</p>
+      <div class="about-modal-body">
+        <p>말씀운동연합 수련회를 통해 DBS를 처음 접했을 때, 성경을 읽는 즐거움을 알게 되었습니다. 하지만 아이를 낳고 기르면서 삶의 여유가 반토막 나고, 말씀을 읽기는 해도 기록할 시간과 여유는 사라지고 말았습니다.</p>
+        <p>육아하는 엄마에게는 말씀이 필요합니다. 은혜를 계속 채우지 않으면 우리는 사랑할 수 없습니다. 조금이라도 쉽게 기록할 수 있도록, 조금이라도 시간을 아껴 매일의 연구와 기록을 놓치지 않도록 돕고 싶었습니다.</p>
+        <p style="font-weight:700;">우리 같이 해 봐요.<br>성경은 쉽다!</p>
+      </div>
+      <button type="button" class="primary-btn" id="aboutModalCloseBtn" style="width:100%; justify-content:center; min-height:40px;">닫기</button>
     </div>
   </div>
 <script>
@@ -1766,6 +1824,9 @@
   const shareAppBtn = document.getElementById('shareAppBtn');
   const shareModalBackdrop = document.getElementById('shareModalBackdrop');
   const shareModalCloseBtn = document.getElementById('shareModalCloseBtn');
+  const aboutAppBtn = document.getElementById('aboutAppBtn');
+  const aboutModalBackdrop = document.getElementById('aboutModalBackdrop');
+  const aboutModalCloseBtn = document.getElementById('aboutModalCloseBtn');
 
   const passageSubPills = document.getElementById('passageSubPills');
   const subPassageBtn = document.getElementById('subPassageBtn');
@@ -2872,6 +2933,12 @@
 
   async function copyShareUrl() {
     try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(SHARE_URL);
+        return true;
+      }
+    } catch (e) {}
+    try {
       const ta = document.createElement('textarea');
       ta.value = SHARE_URL;
       ta.setAttribute('readonly', '');
@@ -2899,6 +2966,20 @@
   shareModalBackdrop.addEventListener('click', (e) => {
     if (e.target === shareModalBackdrop) {
       shareModalBackdrop.classList.remove('open');
+    }
+  });
+
+  aboutAppBtn.addEventListener('click', () => {
+    aboutModalBackdrop.classList.add('open');
+  });
+
+  aboutModalCloseBtn.addEventListener('click', () => {
+    aboutModalBackdrop.classList.remove('open');
+  });
+
+  aboutModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === aboutModalBackdrop) {
+      aboutModalBackdrop.classList.remove('open');
     }
   });
 
