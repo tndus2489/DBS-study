@@ -782,6 +782,148 @@
     gap: 6px;
   }
 
+  /* Swipeable Research <-> Calendar View */
+  .view-pager-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .view-hint {
+    font-size: 11.5px;
+    color: var(--faint);
+  }
+
+  .view-viewport {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .view-track {
+    display: flex;
+    align-items: flex-start;
+    width: 200%;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .view-track.show-calendar {
+    transform: translateX(-50%);
+  }
+
+  .view-page {
+    width: 50%;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  .view-page.collapsed-page {
+    max-height: 70vh;
+    overflow: hidden;
+  }
+
+  /* Calendar Card */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .cal-month-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cal-weekdays,
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .cal-weekday {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--quiet);
+    padding: 4px 0 6px;
+  }
+
+  .cal-cell {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 12px;
+    min-height: 48px;
+    padding: 6px 2px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    transition: transform 100ms ease-out;
+  }
+
+  .cal-cell:active {
+    transform: scale(0.95);
+  }
+
+  .cal-cell.other-month {
+    opacity: 0.35;
+  }
+
+  .cal-cell.is-today {
+    box-shadow: inset 0 0 0 1.5px var(--quiet);
+  }
+
+  .cal-cell.selected {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .cal-day-num {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .cal-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--green);
+  }
+
+  .cal-cell.selected .cal-dot {
+    background: var(--on-key);
+  }
+
+  .cal-detail-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--fill);
+  }
+
+  .cal-detail-item {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 8px;
+  }
+
   .hl-color-panel {
     background: var(--fill);
     border-radius: 14px;
@@ -1043,6 +1185,8 @@
     #shareAppBtn,
     #aboutAppBtn,
     .share-modal-backdrop,
+    .view-pager-bar,
+    #calendarViewPage,
     #passageCol,
     #studyModeBox,
     .week-manage-bar {
@@ -1457,6 +1601,18 @@
       </div>
     </header>
 
+    <div class="view-pager-bar">
+      <div class="sub-pills" role="tablist" aria-label="화면 보기">
+        <button type="button" class="sub-pill active" id="viewStudyBtn">연구</button>
+        <button type="button" class="sub-pill" id="viewCalBtn">달력</button>
+      </div>
+      <span class="view-hint">좌우로 밀어서 전환</span>
+    </div>
+
+    <div class="view-viewport" id="viewViewport">
+      <div class="view-track" id="viewTrack">
+        <div class="view-page" id="studyViewPage">
+
     <div class="week-strip-wrap">
       <div class="week-strip" id="weekStrip"></div>
     </div>
@@ -1475,8 +1631,9 @@
 
     <!-- Collapsible Week Name & Bible Selector -->
     <div class="meta-editor" id="metaEditor" style="display:none;">
-      <div class="title-input-row">
-        <input type="text" class="text-input" id="weekLabelInput" placeholder="주차 이름 (예: 12월 3주, 1주차)">
+      <div class="title-input-row" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" class="text-input" id="weekLabelInput" placeholder="주차 이름 (예: 12월 3주, 1주차)" style="flex:1; min-width:140px;">
+        <input type="date" class="text-input" id="weekStartInput" aria-label="시작 월요일" title="시작 월요일" style="width:auto; flex-shrink:0;">
       </div>
       <div class="ref-box">
         <div class="ref-top-row">
@@ -1645,6 +1802,33 @@
         </div>
       </section>
     </div>
+        </div><!-- /studyViewPage -->
+
+        <div class="view-page collapsed-page" id="calendarViewPage">
+          <section class="card">
+            <div class="cal-head">
+              <h2 class="cal-month-title" id="calMonthTitle"></h2>
+              <div class="cal-nav">
+                <button type="button" class="small-btn" id="calPrevBtn" aria-label="이전 달" style="color:var(--text);">‹</button>
+                <button type="button" class="small-btn" id="calTodayBtn" style="color:var(--text);">오늘</button>
+                <button type="button" class="small-btn" id="calNextBtn" aria-label="다음 달" style="color:var(--text);">›</button>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <div class="cal-weekday" style="color:var(--red);">일</div>
+              <div class="cal-weekday">월</div>
+              <div class="cal-weekday">화</div>
+              <div class="cal-weekday">수</div>
+              <div class="cal-weekday">목</div>
+              <div class="cal-weekday">금</div>
+              <div class="cal-weekday">토</div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-detail-box" id="calDetailBox"></div>
+          </section>
+        </div><!-- /calendarViewPage -->
+      </div><!-- /viewTrack -->
+    </div><!-- /viewViewport -->
   </div>
 
   <div class="hl-floating-bar" id="hlFloatingBar" aria-label="고정 형광펜 도구">
@@ -1838,19 +2022,50 @@
     localStorage.setItem(INDEX_KEY, JSON.stringify(idx));
   }
 
+  function formatYmd(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getMondayOfDate(d) {
+    const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const wd = copy.getDay();
+    const diff = wd === 0 ? -6 : 1 - wd;
+    copy.setDate(copy.getDate() + diff);
+    return formatYmd(copy);
+  }
+
+  function addDaysStr(ymd, delta) {
+    const parts = String(ymd || '').split('-').map(Number);
+    if (parts.length !== 3 || !parts[0]) return ymd;
+    const d = new Date(parts[0], parts[1] - 1, parts[2] + delta);
+    return formatYmd(d);
+  }
+
   function loadWeekData(id) {
+    let data = null;
     try {
       const raw = localStorage.getItem(weekDataKey(id));
-      if (raw) return JSON.parse(raw);
+      if (raw) data = JSON.parse(raw);
     } catch (e) {}
-    return {
-      title: '',
-      passage: '',
-      confirmed: false,
-      highlights: {},
-      readChecks: [false, false, false],
-      days: {}
-    };
+    if (!data) {
+      data = {
+        title: '',
+        passage: '',
+        confirmed: false,
+        highlights: {},
+        readChecks: [false, false, false],
+        days: {}
+      };
+    }
+    if (!data.weekStart) {
+      const ts = String(id).startsWith('w_') ? Number(String(id).slice(2)) : NaN;
+      const baseDate = !isNaN(ts) && ts > 1000000000000 ? new Date(ts) : new Date();
+      data.weekStart = getMondayOfDate(baseDate);
+    }
+    return data;
   }
 
   function saveWeekData(id, data) {
@@ -1900,6 +2115,19 @@
   const fetchStatusText = document.getElementById('fetchStatusText');
   const doneMetaBtn = document.getElementById('doneMetaBtn');
   const weekLabelInput = document.getElementById('weekLabelInput');
+  const weekStartInput = document.getElementById('weekStartInput');
+  const viewStudyBtn = document.getElementById('viewStudyBtn');
+  const viewCalBtn = document.getElementById('viewCalBtn');
+  const viewViewport = document.getElementById('viewViewport');
+  const viewTrack = document.getElementById('viewTrack');
+  const studyViewPage = document.getElementById('studyViewPage');
+  const calendarViewPage = document.getElementById('calendarViewPage');
+  const calMonthTitle = document.getElementById('calMonthTitle');
+  const calPrevBtn = document.getElementById('calPrevBtn');
+  const calTodayBtn = document.getElementById('calTodayBtn');
+  const calNextBtn = document.getElementById('calNextBtn');
+  const calGrid = document.getElementById('calGrid');
+  const calDetailBox = document.getElementById('calDetailBox');
   const otBtn = document.getElementById('otBtn');
   const ntBtn = document.getElementById('ntBtn');
   const bookSelect = document.getElementById('bookSelect');
@@ -1993,6 +2221,7 @@
     const w = weeksIndex.find(x => x.id === activeWeekId);
     metaWeekText.textContent = w ? getWeekDisplayLabel(w) : '이번 주';
     metaRefText.textContent = weekData.ref ? formatRefText(weekData.ref) : '성경 본문 선택';
+    if (weekStartInput) weekStartInput.value = weekData.weekStart || getMondayOfDate(new Date());
     metaEditor.style.display = metaEditorOpen ? 'block' : 'none';
   }
 
@@ -3053,6 +3282,274 @@
       renderMetaBar();
     }
   });
+
+  weekStartInput.addEventListener('change', () => {
+    if (!weekStartInput.value) return;
+    const parts = weekStartInput.value.split('-').map(Number);
+    if (parts.length === 3) {
+      weekData.weekStart = getMondayOfDate(new Date(parts[0], parts[1] - 1, parts[2]));
+      weekStartInput.value = weekData.weekStart;
+      saveWeekData(activeWeekId, weekData);
+      if (currentView === 'calendar') renderCalendar();
+    }
+  });
+
+  // Swipeable Study <-> Calendar view
+  let currentView = 'study';
+  const nowDate = new Date();
+  let calYear = nowDate.getFullYear();
+  let calMonth = nowDate.getMonth();
+  let calSelectedDate = formatYmd(nowDate);
+
+  function getDaySnippet(data, dayKey) {
+    if (!data || !data.days) return '';
+    const d = data.days[dayKey];
+    if (!d) return '';
+    if (Array.isArray(d)) {
+      if (dayKey === 'thu') {
+        const items = d.filter(x => x && ((x.source && x.source.trim()) || (x.comment && x.comment.trim())));
+        if (!items.length) return '';
+        const first = items[0];
+        return first.comment && first.comment.trim() ? first.comment.trim() : (first.source || '').trim();
+      }
+      const lines = d.filter(x => typeof x === 'string' && x.trim());
+      return lines.length ? lines[0].trim() : '';
+    }
+    if (typeof d === 'object') {
+      for (const v of Object.values(d)) {
+        if (Array.isArray(v)) {
+          const hit = v.find(x => typeof x === 'string' && x.trim());
+          if (hit) return hit.trim();
+        } else if (typeof v === 'string' && v.trim()) {
+          return v.trim();
+        }
+      }
+    }
+    return '';
+  }
+
+  function buildCalendarMap() {
+    const map = {};
+    const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    weeksIndex.forEach(w => {
+      const data = w.id === activeWeekId ? weekData : loadWeekData(w.id);
+      const start = data.weekStart || getMondayOfDate(new Date());
+      dayKeys.forEach((dk, idx) => {
+        const ymd = addDaysStr(start, idx);
+        const snippet = getDaySnippet(data, dk);
+        const hasRead = dk === 'mon' && Array.isArray(data.readChecks) && data.readChecks.some(Boolean);
+        if (snippet || hasRead) {
+          if (!map[ymd]) map[ymd] = [];
+          map[ymd].push({
+            weekId: w.id,
+            weekLabel: getWeekDisplayLabel(w),
+            refText: data.ref ? formatRefText(data.ref) : '',
+            dayKey: dk,
+            dayDef: DAYS.find(x => x.key === dk),
+            snippet: snippet || '읽기 체크 완료'
+          });
+        }
+      });
+    });
+    return map;
+  }
+
+  function renderCalendar() {
+    calMonthTitle.textContent = `${calYear}년 ${calMonth + 1}월`;
+    calGrid.innerHTML = '';
+    const calMap = buildCalendarMap();
+    const todayStr = formatYmd(new Date());
+
+    const firstDay = new Date(calYear, calMonth, 1);
+    const startOffset = firstDay.getDay();
+    const gridStart = new Date(calYear, calMonth, 1 - startOffset);
+
+    for (let i = 0; i < 42; i++) {
+      const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      const ymd = formatYmd(cellDate);
+      const inMonth = cellDate.getMonth() === calMonth;
+      const records = calMap[ymd] || [];
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-cell'
+        + (inMonth ? '' : ' other-month')
+        + (ymd === todayStr ? ' is-today' : '')
+        + (ymd === calSelectedDate ? ' selected' : '');
+
+      const num = document.createElement('span');
+      num.className = 'cal-day-num';
+      num.textContent = String(cellDate.getDate());
+      if (cellDate.getDay() === 0 && ymd !== calSelectedDate) num.style.color = 'var(--red)';
+      btn.appendChild(num);
+
+      if (records.length > 0) {
+        const dot = document.createElement('span');
+        dot.className = 'cal-dot';
+        btn.appendChild(dot);
+      }
+
+      btn.addEventListener('click', () => {
+        calSelectedDate = ymd;
+        if (!inMonth) {
+          calYear = cellDate.getFullYear();
+          calMonth = cellDate.getMonth();
+        }
+        renderCalendar();
+      });
+
+      calGrid.appendChild(btn);
+    }
+
+    renderCalendarDetail(calMap);
+  }
+
+  function renderCalendarDetail(calMap) {
+    calDetailBox.innerHTML = '';
+    const parts = calSelectedDate.split('-').map(Number);
+    const selObj = new Date(parts[0], parts[1] - 1, parts[2]);
+    const wdNames = ['일', '월', '화', '수', '목', '금', '토'];
+    const header = document.createElement('div');
+    header.style.cssText = 'font-size:13.5px; font-weight:700; color:var(--text);';
+    header.textContent = `${parts[1]}월 ${parts[2]}일 (${wdNames[selObj.getDay()]})`;
+    calDetailBox.appendChild(header);
+
+    const records = calMap[calSelectedDate] || [];
+    if (records.length === 0) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'font-size:13px; color:var(--quiet); margin:8px 0 10px;';
+      empty.textContent = '이 날에 기록된 말씀 연구가 아직 없어요.';
+      calDetailBox.appendChild(empty);
+
+      const newBtn = document.createElement('button');
+      newBtn.type = 'button';
+      newBtn.className = 'small-btn';
+      newBtn.style.cssText = 'background:var(--fill); color:var(--text);';
+      newBtn.textContent = '이 날짜로 새 주차 시작하기';
+      newBtn.addEventListener('click', () => {
+        const newId = 'w_' + Date.now();
+        const num = weeksIndex.length + 1;
+        weeksIndex.unshift({ id: newId, label: `${parts[1]}월 ${num}주차` });
+        saveIndex(weeksIndex);
+        activeWeekId = newId;
+        sessionStorage.setItem(ACTIVE_WEEK_KEY, activeWeekId);
+        weekData = loadWeekData(activeWeekId);
+        weekData.weekStart = getMondayOfDate(selObj);
+        saveWeekData(activeWeekId, weekData);
+        metaEditorOpen = true;
+        renderAll();
+        setView('study');
+      });
+      calDetailBox.appendChild(newBtn);
+      return;
+    }
+
+    records.forEach(rec => {
+      const card = document.createElement('div');
+      card.className = 'cal-detail-item';
+
+      const meta = document.createElement('div');
+      meta.style.cssText = 'font-size:12px; font-weight:600; color:var(--quiet); margin-bottom:4px;';
+      meta.textContent = `${rec.weekLabel}${rec.refText ? ' · ' + rec.refText : ''}`;
+      card.appendChild(meta);
+
+      const focus = document.createElement('div');
+      focus.style.cssText = 'font-size:14px; font-weight:700; margin-bottom:4px;';
+      focus.textContent = rec.dayDef ? `${rec.dayDef.name} · ${rec.dayDef.focus}` : rec.dayKey;
+      card.appendChild(focus);
+
+      const snip = document.createElement('div');
+      snip.style.cssText = 'font-size:13px; color:var(--text); line-height:1.5; margin-bottom:10px;';
+      snip.textContent = rec.snippet;
+      card.appendChild(snip);
+
+      const goBtn = document.createElement('button');
+      goBtn.type = 'button';
+      goBtn.className = 'primary-btn';
+      goBtn.style.cssText = 'min-height:36px; padding:0 14px; font-size:13px;';
+      goBtn.textContent = '이 날 기록으로 이동 →';
+      goBtn.addEventListener('click', () => {
+        activeWeekId = rec.weekId;
+        sessionStorage.setItem(ACTIVE_WEEK_KEY, activeWeekId);
+        weekData = loadWeekData(activeWeekId);
+        activeDay = rec.dayKey;
+        sessionStorage.setItem(ACTIVE_DAY_KEY, activeDay);
+        mainTab = 'study';
+        sessionStorage.setItem(ACTIVE_MAIN_TAB_KEY, mainTab);
+        renderAll();
+        setView('study');
+      });
+      card.appendChild(goBtn);
+
+      calDetailBox.appendChild(card);
+    });
+  }
+
+  function setView(v) {
+    currentView = v;
+    const isCal = v === 'calendar';
+    viewTrack.classList.toggle('show-calendar', isCal);
+    viewStudyBtn.classList.toggle('active', !isCal);
+    viewCalBtn.classList.toggle('active', isCal);
+    studyViewPage.classList.toggle('collapsed-page', isCal);
+    calendarViewPage.classList.toggle('collapsed-page', !isCal);
+    if (isCal) {
+      hlFloatingBar.classList.remove('visible');
+      renderCalendar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      updateFloatingBarVisibility();
+    }
+  }
+
+  viewStudyBtn.addEventListener('click', () => setView('study'));
+  viewCalBtn.addEventListener('click', () => setView('calendar'));
+
+  calPrevBtn.addEventListener('click', () => {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  });
+
+  calNextBtn.addEventListener('click', () => {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  });
+
+  calTodayBtn.addEventListener('click', () => {
+    const t = new Date();
+    calYear = t.getFullYear();
+    calMonth = t.getMonth();
+    calSelectedDate = formatYmd(t);
+    renderCalendar();
+  });
+
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeIgnore = false;
+
+  viewViewport.addEventListener('touchstart', (e) => {
+    if (!e.touches || e.touches.length !== 1) { swipeIgnore = true; return; }
+    const tgt = e.target;
+    if (tgt && tgt.closest && tgt.closest('.week-strip-wrap, .day-tabs-wrap, .hl-floating-bar, input, textarea, select')) {
+      swipeIgnore = true;
+      return;
+    }
+    swipeIgnore = false;
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  viewViewport.addEventListener('touchend', (e) => {
+    if (swipeIgnore || !e.changedTouches || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - swipeStartY;
+    if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0 && currentView === 'study') setView('calendar');
+      else if (dx > 0 && currentView === 'calendar') setView('study');
+    }
+  }, { passive: true });
 
   otBtn.addEventListener('click', () => {
     const ref = ensureRefObj();
