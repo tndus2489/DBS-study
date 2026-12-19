@@ -747,17 +747,39 @@
 
   .about-modal-body {
     font-size: 13.5px;
-    line-height: 1.68;
+    line-height: 1.8;
     color: var(--text);
     margin: 0 0 16px;
   }
 
   .about-modal-body p {
-    margin: 0 0 11px;
+    margin: 0 0 14px;
   }
 
   .about-modal-body p:last-child {
     margin-bottom: 0;
+  }
+
+  .about-mail-box {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .about-mail-addr {
+    font-size: 12.5px;
+    color: var(--quiet);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .about-mail-actions {
+    display: flex;
+    gap: 6px;
   }
 
   .hl-color-panel {
@@ -1423,7 +1445,7 @@
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
         <span class="save-badge" id="saveBadge">저장됨</span>
         <button type="button" class="small-btn" id="aboutAppBtn" aria-label="만든이 소개" title="만든이 소개" style="color:var(--text); padding:0 9px; font-size:15px;">
-          <span>💌</span>
+          <span>📨</span>
         </button>
         <button type="button" class="small-btn" id="shareAppBtn" style="color:var(--text);">
           <span>앱 추천하기</span>
@@ -1641,9 +1663,18 @@
       <h2 class="about-modal-title" id="aboutModalTitle">DBS 성경연구 앱 이야기</h2>
       <p class="about-modal-maker">만든이 · 성도 김수연</p>
       <div class="about-modal-body">
-        <p>말씀운동연합 수련회를 통해 DBS를 처음 접했을 때, 성경을 읽는 즐거움을 알게 되었습니다. 하지만 아이를 낳고 기르면서 삶의 여유가 반토막 나고, 말씀을 읽기는 해도 기록할 시간과 여유는 사라지고 말았습니다.</p>
-        <p>육아하는 엄마에게는 말씀이 필요합니다. 은혜를 계속 채우지 않으면 우리는 사랑할 수 없습니다. 조금이라도 쉽게 기록할 수 있도록, 조금이라도 시간을 아껴 매일의 연구와 기록을 놓치지 않도록 돕고 싶었습니다.</p>
+        <p>말씀운동연합 수련회를 통해 DBS를 처음 접했을 때,<br>성경을 읽는 즐거움을 알게 되었습니다.</p>
+        <p>하지만 아이를 낳고 기르면서 삶의 여유가 반토막 나고,<br>말씀을 읽기는 해도 기록할 시간과 여유는 사라졌습니다.</p>
+        <p>육아하는 엄마에게는 말씀이 필요합니다.<br>은혜를 계속 채우지 않으면 우리는 사랑할 수 없습니다.</p>
+        <p>조금이라도 쉽게 기록할 수 있도록,<br>조금이라도 시간을 아껴 매일의 연구와 기록을 놓치지 않도록 돕고 싶었습니다.</p>
         <p style="font-weight:700;">우리 같이 해 봐요.<br>성경은 쉽다!</p>
+      </div>
+      <div class="about-mail-box">
+        <span class="about-mail-addr">문의 · tndus2489@naver.com</span>
+        <div class="about-mail-actions">
+          <button type="button" class="small-btn" id="copyMakerEmailBtn" style="flex:1; justify-content:center; background:var(--card); color:var(--text);">메일 주소 복사</button>
+          <a href="mailto:tndus2489@naver.com" class="small-btn" style="flex:1; justify-content:center; background:var(--card); color:var(--text); text-decoration:none;">메일 보내기</a>
+        </div>
       </div>
       <button type="button" class="primary-btn" id="aboutModalCloseBtn" style="width:100%; justify-content:center; min-height:40px;">닫기</button>
     </div>
@@ -1889,6 +1920,7 @@
   const aboutAppBtn = document.getElementById('aboutAppBtn');
   const aboutModalBackdrop = document.getElementById('aboutModalBackdrop');
   const aboutModalCloseBtn = document.getElementById('aboutModalCloseBtn');
+  const copyMakerEmailBtn = document.getElementById('copyMakerEmailBtn');
 
   const passageSubPills = document.getElementById('passageSubPills');
   const subPassageBtn = document.getElementById('subPassageBtn');
@@ -3145,6 +3177,37 @@
     if (e.target === aboutModalBackdrop) {
       aboutModalBackdrop.classList.remove('open');
     }
+  });
+
+  async function copyMakerEmail() {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText('tndus2489@naver.com');
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = 'tndus2489@naver.com';
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  copyMakerEmailBtn.addEventListener('click', async () => {
+    const ok = await copyMakerEmail();
+    copyMakerEmailBtn.textContent = ok ? '복사됐어요!' : '복사에 실패했어요';
+    setTimeout(() => {
+      copyMakerEmailBtn.textContent = '메일 주소 복사';
+    }, 1800);
   });
 
   printPdfBtn.addEventListener('click', () => {
