@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DBS 성경연구</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #18864B;
+    --amber: #B26200;
+    --red: #C9302C;
+
+    --hl-blue: rgba(120, 195, 255, 0.50);
+    --hl-red: rgba(255, 130, 130, 0.45);
+    --hl-yellow: rgba(255, 226, 75, 0.58);
+    --hl-pink: rgba(255, 168, 210, 0.52);
+    --hl-green: rgba(154, 232, 175, 0.55);
+    --hl-purple: rgba(196, 162, 255, 0.50);
+    --hl-khaki: rgba(189, 183, 107, 0.48);
+
+    --hl-swatch-blue: #78C3FF;
+    --hl-swatch-red: #FF8A8A;
+    --hl-swatch-yellow: #FFE24B;
+    --hl-swatch-pink: #FFA8D2;
+    --hl-swatch-green: #9AE8AF;
+    --hl-swatch-purple: #C4A2FF;
+    --hl-swatch-khaki: #C5BE75;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #3CD07D;
+      --amber: #F5A623;
+      --red: #FF6B66;
+
+      --hl-blue: rgba(95, 180, 255, 0.36);
+      --hl-red: rgba(255, 110, 110, 0.36);
+      --hl-yellow: rgba(255, 214, 51, 0.36);
+      --hl-pink: rgba(255, 130, 185, 0.36);
+      --hl-green: rgba(110, 220, 145, 0.36);
+      --hl-purple: rgba(180, 140, 255, 0.36);
+      --hl-khaki: rgba(189, 183, 107, 0.38);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px 0;
+  }
+
+  .glyph {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+  }
+
+  /* Header */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .top-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .top-pic {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  .top-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .save-badge {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+
+  .save-badge.show {
+    opacity: 1;
+  }
+
+  /* Week strip */
+  .week-strip-wrap {
+    min-width: 0;
+    margin-bottom: 10px;
+  }
+
+  .week-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .week-strip::-webkit-scrollbar { display: none; }
+
+  .week-chip {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+
+  .week-chip:active {
+    transform: scale(0.97);
+  }
+
+  .week-chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Compact Info Bar (Week + Scripture Ref) */
+  .meta-bar {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .meta-info {
+    min-width: 0;
+  }
+
+  .meta-ref {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .meta-week {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+
+  .meta-edit-btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 120ms ease-out;
+  }
+
+  .meta-edit-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* Collapsible Meta Editor */
+  .meta-editor {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+
+  .title-input-row {
+    margin-bottom: 10px;
+  }
+
+  .text-input, .textarea-input {
+    appearance: none;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 11px 13px;
+    outline: none;
+  }
+
+  .text-input:focus, .textarea-input:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+
+  .text-input::placeholder, .textarea-input::placeholder {
+    color: var(--faint);
+  }
+
+  .textarea-input {
+    resize: vertical;
+    min-height: 110px;
+  }
+
+  .ref-box {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 10px;
+  }
+
+  .ref-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .testament-tabs {
+    display: inline-flex;
+    background: var(--card);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .testament-btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .testament-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .ref-preview {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 0.9fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .ref-verse-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ref-select {
+    appearance: none;
+    width: 100%;
+    min-height: 42px;
+    border: none;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0 10px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .ref-select:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+
+  .ref-tilde {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+    flex-shrink: 0;
+  }
+
+  .meta-editor-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* Main Segmented Nav (for compact mobile navigation) */
+  .main-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--card);
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+
+  .main-nav-btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 42px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+
+  .main-nav-btn:active {
+    transform: scale(0.97);
+  }
+
+  .main-nav-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Wide screen layout */
+  .layout-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 780px) {
+    .main-nav {
+      display: none;
+    }
+    .layout-grid {
+      grid-template-columns: 1fr 1.15fr;
+      align-items: start;
+    }
+    .passage-col {
+      position: sticky;
+      top: 14px;
+    }
+    .mobile-hidden {
+      display: block !important;
+    }
+    .wide-summary-toggle {
+      display: inline-flex !important;
+    }
+  }
+
+  .mobile-hidden {
+    display: none;
+  }
+
+  .wide-summary-toggle {
+    display: none;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .card-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* Sub-tabs inside Passage Card (본문 / 형광펜 모음) */
+  .sub-pills {
+    display: inline-flex;
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .sub-pill {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .sub-pill.active {
+    background: var(--card);
+    color: var(--text);
+  }
+
+  .primary-btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ghost-btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .passage-input-area {
+    min-height: 170px;
+  }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* Highlighter Toolbar */
+  .hl-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--fill);
+    margin-bottom: 10px;
+  }
+
+  .hl-colors {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hl-swatch {
+    appearance: none;
+    border: none;
+    height: 27px;
+    padding: 0 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: #111214;
+    transition: transform 120ms ease-out;
+  }
+
+  .hl-swatch:active {
+    transform: scale(0.95);
+  }
+
+  .hl-swatch.active {
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--key);
+  }
+
+  .hl-swatch.eraser {
+    background: var(--card);
+    color: var(--text);
+  }
+
+  .hl-toolbar-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Floating bottom highlighter bar when scrolled */
+  .hl-floating-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 936px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 6px 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hl-floating-bar.visible {
+    display: flex;
+  }
+
+  .hl-floating-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px 2px;
+  }
+  .hl-floating-row::-webkit-scrollbar { display: none; }
+
+  .hl-floating-row .hl-swatch {
+    flex-shrink: 0;
+    height: 26px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .hl-floating-row .hl-mode-btn {
+    min-height: 26px;
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .hl-color-panel {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .hl-color-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .hl-color-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+  }
+
+  .hl-color-row-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 72px;
+  }
+
+  .hl-color-choices {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .hl-choice-dot {
+    appearance: none;
+    border: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .hl-choice-dot.active {
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--key);
+  }
+
+  .hl-custom-picker {
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 999px;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .hl-mode-btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .hl-mode-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .hl-hint {
+    font-size: 12px;
+    color: var(--quiet);
+    margin: 0 0 10px;
+    line-height: 1.4;
+  }
+
+  /* Interactive Passage Text */
+  .passage-body {
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: var(--text);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .passage-line {
+    margin: 0 0 8px;
+  }
+
+  .passage-line:last-child {
+    margin-bottom: 0;
+  }
+
+  .tok {
+    display: inline;
+    padding: 2px 1px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+
+  .tok.c-blue { background: var(--hl-blue); }
+  .tok.c-red { background: var(--hl-red); }
+  .tok.c-yellow { background: var(--hl-yellow); }
+  .tok.c-pink { background: var(--hl-pink); }
+  .tok.c-green { background: var(--hl-green); }
+  .tok.c-purple { background: var(--hl-purple); }
+  .tok.c-khaki { background: var(--hl-khaki); }
+
+  .tok.range-anchor {
+    box-shadow: 0 0 0 2px var(--key);
+    border-radius: 4px;
+  }
+
+  .passage-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .small-btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .small-btn.danger {
+    color: var(--red);
+  }
+
+  /* Highlighted Collection View */
+  .hl-group {
+    margin-bottom: 14px;
+  }
+
+  .hl-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .hl-group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .hl-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .hl-group-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .hl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hl-phrase {
+    font-size: 13.5px;
+    line-height: 1.45;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .hl-phrase.c-blue { background: var(--hl-blue); }
+  .hl-phrase.c-red { background: var(--hl-red); }
+  .hl-phrase.c-yellow { background: var(--hl-yellow); }
+  .hl-phrase.c-pink { background: var(--hl-pink); }
+  .hl-phrase.c-green { background: var(--hl-green); }
+  .hl-phrase.c-purple { background: var(--hl-purple); }
+  .hl-phrase.c-khaki { background: var(--hl-khaki); }
+
+  .hl-inline-ref {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .hl-inline-chip {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    padding: 5px 9px;
+    border-radius: 8px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .hl-inline-chip.c-blue { background: var(--hl-blue); }
+  .hl-inline-chip.c-red { background: var(--hl-red); }
+  .hl-inline-chip.c-yellow { background: var(--hl-yellow); }
+  .hl-inline-chip.c-pink { background: var(--hl-pink); }
+  .hl-inline-chip.c-green { background: var(--hl-green); }
+  .hl-inline-chip.c-purple { background: var(--hl-purple); }
+  .hl-inline-chip.c-khaki { background: var(--hl-khaki); }
+
+  /* Collapsible quick passage peek inside Study tab on mobile */
+  .peek-box {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .peek-toggle {
+    appearance: none;
+    border: none;
+    background: transparent;
+    width: 100%;
+    padding: 0;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    min-height: 28px;
+  }
+
+  .peek-body {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  /* Day Tabs */
+  .day-tabs-wrap {
+    min-width: 0;
+    margin-bottom: 12px;
+  }
+
+  .day-tabs {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+
+  .day-tab {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .day-tab.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .day-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .day-tab.filled .day-dot {
+    background: var(--green);
+  }
+
+  .day-tab.active.filled .day-dot {
+    background: var(--on-key);
+  }
+
+  .day-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .day-name {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .day-focus {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 500;
+  }
+
+  .field-group {
+    margin-bottom: 14px;
+  }
+
+  .field-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .read-checks {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .check-chip {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .check-chip.checked {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Numbered & dash lists */
+  .num-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .num-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .num-badge {
+    min-width: 24px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--quiet);
+    flex-shrink: 0;
+  }
+
+  .num-input {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    border: none;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 11px 12px;
+    min-height: 44px;
+    resize: none;
+    overflow: hidden;
+    outline: none;
+  }
+
+  .num-input:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+
+  .num-input::placeholder {
+    color: var(--faint);
+  }
+
+  .num-del-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--faint);
+    min-width: 40px;
+    min-height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .add-line-btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    min-height: 42px;
+    width: 100%;
+    margin-top: 8px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Thursday: pulled quote + comment cards */
+  .thu-card {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .thu-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .thu-num {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .thu-select {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 10px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .thu-quote-input {
+    appearance: none;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    resize: none;
+    overflow: hidden;
+    outline: none;
+  }
+
+  .thu-comment-input {
+    appearance: none;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 10px 12px;
+    min-height: 82px;
+    resize: vertical;
+    outline: none;
+  }
+
+  .narrative-area {
+    min-height: 170px;
+  }
+
+  /* Summary view */
+  .summary-day {
+    margin-bottom: 14px;
+  }
+
+  .summary-day:last-child {
+    margin-bottom: 0;
+  }
+
+  .summary-day-title {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .summary-item {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+  }
+
+  .summary-item-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-bottom: 3px;
+  }
+
+  .summary-item-val {
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .empty-note {
+    font-size: 13px;
+    color: var(--faint);
+    margin: 0;
+  }
+
+  .week-manage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <div class="top-title-wrap">
+        <svg class="top-pic" viewBox="0 0 28 28" aria-hidden="true" style="display:block;"><rect x="5" y="3" width="18" height="22" rx="3" fill="#FFD86B"/><rect x="5" y="3" width="5" height="22" rx="2" fill="#F5A623"/><rect x="12" y="9" width="8" height="1.8" rx="0.9" fill="#B97A1A"/><rect x="12" y="13" width="8" height="1.8" rx="0.9" fill="#B97A1A"/><rect x="12" y="17" width="5.5" height="1.8" rx="0.9" fill="#B97A1A"/></svg>
+        <h1 class="top-title">DBS 성경연구</h1>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="save-badge" id="saveBadge">저장됨</span>
+        <button type="button" class="small-btn wide-summary-toggle" id="wideSummaryBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>
+          <span>전체 보기</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="week-strip-wrap">
+      <div class="week-strip" id="weekStrip"></div>
+    </div>
+
+    <!-- Compact Week & Scripture Summary Bar -->
+    <div class="meta-bar">
+      <div class="meta-info">
+        <div class="meta-ref" id="metaRefText">성경 본문 선택</div>
+        <div class="meta-week" id="metaWeekText">이번 주</div>
+      </div>
+      <button type="button" class="meta-edit-btn" id="toggleMetaBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
+        <span id="toggleMetaLabel">주차 · 말씀 설정</span>
+      </button>
+    </div>
+
+    <!-- Collapsible Week Name & Bible Selector -->
+    <div class="meta-editor" id="metaEditor" style="display:none;">
+      <div class="title-input-row">
+        <input type="text" class="text-input" id="weekLabelInput" placeholder="주차 이름 (예: 12월 3주, 1주차)">
+      </div>
+      <div class="ref-box">
+        <div class="ref-top-row">
+          <div class="testament-tabs">
+            <button type="button" class="testament-btn active" id="otBtn">구약</button>
+            <button type="button" class="testament-btn" id="ntBtn">신약</button>
+          </div>
+          <span class="ref-preview" id="refPreview">본문 선택</span>
+        </div>
+        <div class="ref-grid">
+          <select class="ref-select" id="bookSelect" aria-label="성경 선택"></select>
+          <select class="ref-select" id="chapterSelect" aria-label="장 선택"></select>
+        </div>
+        <div class="ref-verse-row">
+          <select class="ref-select" id="verseStartSelect" aria-label="시작 절"></select>
+          <span class="ref-tilde">~</span>
+          <select class="ref-select" id="verseEndSelect" aria-label="끝 절"></select>
+        </div>
+      </div>
+      <div class="meta-editor-foot">
+        <button type="button" class="small-btn danger" id="deleteWeekBtn" style="display:none;">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+          <span id="deleteWeekLabel">이 주차 삭제</span>
+        </button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="ghost-btn" id="fetchRefBtn" style="min-height:40px; padding:0 14px; font-size:13px;">본문 불러오기</button>
+          <button type="button" class="primary-btn" id="doneMetaBtn" style="min-height:40px; padding:0 16px;">완료</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Main Navigation (cuts scrolling!) -->
+    <nav class="main-nav" aria-label="화면 전환">
+      <button type="button" class="main-nav-btn active" data-tab="passage">본문 · 형광펜</button>
+      <button type="button" class="main-nav-btn" data-tab="study">요일별 기록</button>
+      <button type="button" class="main-nav-btn" data-tab="summary">전체 보기</button>
+    </nav>
+
+    <div class="layout-grid">
+      <!-- Passage & Highlighter Column -->
+      <section class="card passage-col" id="passageCol">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">이번 주 본문</h2>
+          </div>
+          <div class="sub-pills" id="passageSubPills" style="display:none;">
+            <button type="button" class="sub-pill active" id="subPassageBtn">본문</button>
+            <button type="button" class="sub-pill" id="subHlBtn">형광펜 모음</button>
+          </div>
+        </div>
+
+        <!-- Edit mode -->
+        <div id="passageEditBox">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--quiet);" id="fetchStatusText">선택한 말씀을 바로 불러오거나 직접 붙여넣을 수 있어요</span>
+            <button type="button" class="small-btn" id="quickFetchBtn" style="color:var(--text); flex-shrink:0;">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+              <span>본문 불러오기</span>
+            </button>
+          </div>
+          <textarea class="textarea-input passage-input-area" id="passageTextarea" placeholder="성경 본문을 복사해서 여기에 붙여넣거나, 위 '본문 불러오기'를 눌러 주세요."></textarea>
+          <div class="btn-row">
+            <button type="button" class="ghost-btn" id="cancelEditBtn" style="display:none;">취소</button>
+            <button type="button" class="primary-btn" id="confirmPassageBtn">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>
+              <span>확인</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Highlight mode -->
+        <div id="passageReadBox" style="display:none;">
+          <div id="passageTextView">
+            <div class="hl-toolbar">
+              <div class="hl-colors">
+                <button type="button" class="hl-swatch active" data-color="blue" style="background:var(--hl-swatch-blue);">성부</button>
+                <button type="button" class="hl-swatch" data-color="red" style="background:var(--hl-swatch-red);">성자</button>
+                <button type="button" class="hl-swatch" data-color="yellow" style="background:var(--hl-swatch-yellow);">성령</button>
+                <button type="button" class="hl-swatch" data-color="pink" style="background:var(--hl-swatch-pink);">반복</button>
+                <button type="button" class="hl-swatch" data-color="green" style="background:var(--hl-swatch-green);">대조</button>
+                <button type="button" class="hl-swatch" data-color="purple" style="background:var(--hl-swatch-purple);">접속사</button>
+                <button type="button" class="hl-swatch" data-color="khaki" style="background:var(--hl-swatch-khaki);">명령</button>
+                <button type="button" class="hl-swatch eraser" data-color="none">지우개</button>
+              </div>
+              <div class="hl-toolbar-foot">
+                <button type="button" class="hl-mode-btn" id="colorSettingsBtn">색상 설정</button>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="hl-mode-btn" id="rangeModeBtn">이어칠하기</button>
+                  <button type="button" class="hl-mode-btn active" id="lockHlBtn">완료 · 잠금</button>
+                </div>
+              </div>
+            </div>
+            <div id="hlLockedBanner" style="display:none; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border-radius:12px; background:var(--fill); margin-bottom:10px;">
+              <span style="font-size:12px; color:var(--quiet); font-weight:600;">읽기 모드 · 형광펜 잠김</span>
+              <button type="button" class="hl-mode-btn" id="unlockHlBtn">형광펜 수정</button>
+            </div>
+            <div class="hl-color-panel" id="hlColorPanel" style="display:none;">
+              <div class="hl-color-panel-head">
+                <span style="font-size:13px; font-weight:700;">형광펜 색상 고르기</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="hl-mode-btn" id="resetColorsBtn">기본색</button>
+                  <button type="button" class="hl-mode-btn active" id="closeColorPanelBtn">완료</button>
+                </div>
+              </div>
+              <div id="hlColorRows"></div>
+            </div>
+            <p class="hl-hint" id="hlHint" style="display:none;"></p>
+            <div class="passage-body" id="passageBody"></div>
+            <div class="passage-footer">
+              <button type="button" class="small-btn" id="editPassageBtn">
+                <svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
+                <span>본문 수정</span>
+              </button>
+              <button type="button" class="small-btn danger" id="clearHlBtn">
+                <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+                <span id="clearHlLabel">형광펜 지우기</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Highlighted phrases collection -->
+          <div id="hlCollectionView" style="display:none;">
+            <div id="hlCollectionBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Study / Summary Column -->
+      <section class="card mobile-hidden" id="studyCol">
+        <div id="dailyModeBox">
+          <!-- Quick collapsible passage peek on Study tab -->
+          <div class="peek-box" id="peekBox" style="display:none;">
+            <button type="button" class="peek-toggle" id="peekToggleBtn">
+              <span id="peekTitle">본문 펼쳐보기</span>
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+            </button>
+            <div class="peek-body passage-body" id="peekBody" style="display:none;"></div>
+          </div>
+
+          <div class="day-tabs-wrap">
+            <div class="day-tabs" id="dayTabs"></div>
+          </div>
+          <div class="day-header">
+            <h2 class="day-name" id="dayTitle"></h2>
+            <span class="day-focus" id="dayFocus"></span>
+          </div>
+          <div id="dayFields"></div>
+        </div>
+
+        <div id="summaryModeBox" style="display:none;">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">월~일 전체 정리</h2>
+              <p class="card-sub">형광펜 모음과 요일별 기록을 한눈에 보기</p>
+            </div>
+          </div>
+          <div id="summaryContent"></div>
+        </div>
+
+        <div class="week-manage-bar">
+          <span style="font-size:12px; color:var(--quiet); margin-left:auto;" id="progressText"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="hl-floating-bar" id="hlFloatingBar" aria-label="고정 형광펜 도구">
+    <div class="hl-floating-row" id="hlFloatingSwatches"></div>
+  </div>
+<script>
+(function() {
+  const BIBLE_OT = [
+    ['창세기', 50], ['출애굽기', 40], ['레위기', 27], ['민수기', 36], ['신명기', 34],
+    ['여호수아', 24], ['사사기', 21], ['룻기', 4], ['사무엘상', 31], ['사무엘하', 24],
+    ['열왕기상', 22], ['열왕기하', 25], ['역대상', 29], ['역대하', 36], ['에스라', 10],
+    ['느헤미야', 13], ['에스더', 10], ['욥기', 42], ['시편', 150], ['잠언', 31],
+    ['전도서', 12], ['아가', 8], ['이사야', 66], ['예레미야', 52], ['예레미야애가', 5],
+    ['에스겔', 48], ['다니엘', 12], ['호세아', 14], ['요엘', 3], ['아모스', 9],
+    ['오바댜', 1], ['요나', 4], ['미가', 7], ['나훔', 3], ['하박국', 3],
+    ['스바냐', 3], ['학개', 2], ['스가랴', 14], ['말라기', 4]
+  ];
+
+  const BIBLE_NT = [
+    ['마태복음', 28], ['마가복음', 16], ['누가복음', 24], ['요한복음', 21], ['사도행전', 28],
+    ['로마서', 16], ['고린도전서', 16], ['고린도후서', 13], ['갈라디아서', 6], ['에베소서', 6],
+    ['빌립보서', 4], ['골로새서', 4], ['데살로니가전서', 5], ['데살로니가후서', 3], ['디모데전서', 6],
+    ['디모데후서', 4], ['디도서', 3], ['빌레몬서', 1], ['히브리서', 13], ['야고보서', 5],
+    ['베드로전서', 5], ['베드로후서', 3], ['요한일서', 5], ['요한이서', 1], ['요한삼서', 1],
+    ['유다서', 1], ['요한계시록', 22]
+  ];
+
+  const DEFAULT_HL_HEX = {
+    blue: '#78C3FF',
+    red: '#FF8A8A',
+    yellow: '#FFE24B',
+    pink: '#FFA8D2',
+    green: '#9AE8AF',
+    purple: '#C4A2FF',
+    khaki: '#C5BE75'
+  };
+
+  const PRESET_SWATCHES = [
+    '#78C3FF', '#FF8A8A', '#FFE24B', '#FFA8D2',
+    '#9AE8AF', '#C4A2FF', '#C5BE75', '#FFB870',
+    '#7FE5E0', '#B8C0CC'
+  ];
+
+  const HL_COLOR_META = [
+    { key: 'blue', label: '성부', swatch: 'var(--hl-swatch-blue)' },
+    { key: 'red', label: '성자', swatch: 'var(--hl-swatch-red)' },
+    { key: 'yellow', label: '성령', swatch: 'var(--hl-swatch-yellow)' },
+    { key: 'pink', label: '반복/비슷', swatch: 'var(--hl-swatch-pink)' },
+    { key: 'green', label: '반대/대조', swatch: 'var(--hl-swatch-green)' },
+    { key: 'purple', label: '접속사', swatch: 'var(--hl-swatch-purple)' },
+    { key: 'khaki', label: '명령', swatch: 'var(--hl-swatch-khaki)' }
+  ];
+
+  const COLORS_KEY = 'dbs_hl_colors';
+
+  function loadCustomColors() {
+    try {
+      const raw = localStorage.getItem(COLORS_KEY);
+      if (raw) return { ...DEFAULT_HL_HEX, ...JSON.parse(raw) };
+    } catch (e) {}
+    return { ...DEFAULT_HL_HEX };
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return hex;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  let customColors = loadCustomColors();
+
+  function applyCustomColors() {
+    const root = document.documentElement;
+    const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const alpha = isDark ? 0.38 : 0.54;
+    Object.entries(customColors).forEach(([k, hex]) => {
+      root.style.setProperty(`--hl-swatch-${k}`, hex);
+      root.style.setProperty(`--hl-${k}`, hexToRgba(hex, alpha));
+    });
+  }
+  applyCustomColors();
+
+  const DAYS = [
+    {
+      key: 'mon', label: '월', name: '월요일', focus: '자세히 읽기',
+      hasReadChecks: true,
+      numberedList: true,
+      fields: []
+    },
+    {
+      key: 'tue', label: '화', name: '화요일', focus: '하나님 찾기',
+      numberedCategories: [
+        { id: 'father', label: '성부', hlColor: 'blue', placeholder: '성부 하나님에 대해 알게 된 점' },
+        { id: 'son', label: '성자', hlColor: 'red', placeholder: '성자 예수님에 대해 알게 된 점' },
+        { id: 'spirit', label: '성령', hlColor: 'yellow', placeholder: '성령님에 대해 알게 된 점' }
+      ],
+      fields: []
+    },
+    {
+      key: 'wed', label: '수', name: '수요일', focus: '강조점 찾기',
+      bulletCategories: [
+        { id: 'repeat', label: '반복/비슷', hlColor: 'pink', placeholder: '반복되거나 비슷한 표현을 적어보세요' },
+        { id: 'contrast', label: '반대/대조', hlColor: 'green', placeholder: '반대되거나 대조되는 내용을 적어보세요' },
+        { id: 'conjunction', label: '접속부사', hlColor: 'purple', placeholder: '그러나, 그러므로 등 핵심 접속부사를 적어보세요' },
+        { id: 'command', label: '명령', hlColor: 'khaki', placeholder: '본문에 나온 명령이나 권면을 적어보세요' }
+      ],
+      fields: []
+    },
+    {
+      key: 'thu', label: '목', name: '목요일', focus: '은혜와 교훈',
+      thuCommentList: true,
+      fields: []
+    },
+    {
+      key: 'fri', label: '금', name: '금요일', focus: '책망',
+      fields: [
+        { id: 'main', label: '책망', narrative: true, placeholder: '말씀 앞에서 돌아보게 되는 나의 모습, 회개할 점을 서술해 보세요' }
+      ]
+    },
+    {
+      key: 'sat', label: '토', name: '토요일', focus: '바르게함과 의로 교육함',
+      fields: [
+        { id: 'main', label: '바르게함과 의로 교육함', narrative: true, placeholder: '삶에서 바르게 고치고 의롭게 순종할 구체적인 적용을 서술해 보세요' }
+      ]
+    },
+    {
+      key: 'sun', label: '일', name: '주일', focus: '설교 · GBS 나눔',
+      fields: [
+        { id: 'sermon', label: '주일 설교 메모', placeholder: '예배 말씀에서 새롭게 깨달은 점을 적어보세요' },
+        { id: 'gbsSharing', label: 'GBS 소그룹 나눔', placeholder: '지체들과 나눈 은혜와 기도 제목을 적어보세요' }
+      ]
+    }
+  ];
+
+  const INDEX_KEY = 'dbs_weeks_index';
+  const ACTIVE_WEEK_KEY = 'dbs_active_week_session';
+  const ACTIVE_DAY_KEY = 'dbs_active_day_session';
+  const ACTIVE_MAIN_TAB_KEY = 'dbs_active_main_tab_session';
+
+  function weekDataKey(id) {
+    return 'dbs_week_' + id;
+  }
+
+  function loadIndex() {
+    try {
+      const raw = localStorage.getItem(INDEX_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    const defaultId = 'w_' + Date.now();
+    const initial = [{ id: defaultId, label: '이번 주' }];
+    localStorage.setItem(INDEX_KEY, JSON.stringify(initial));
+    return initial;
+  }
+
+  function saveIndex(idx) {
+    localStorage.setItem(INDEX_KEY, JSON.stringify(idx));
+  }
+
+  function loadWeekData(id) {
+    try {
+      const raw = localStorage.getItem(weekDataKey(id));
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      title: '',
+      passage: '',
+      confirmed: false,
+      highlights: {},
+      readChecks: [false, false, false],
+      days: {}
+    };
+  }
+
+  function saveWeekData(id, data) {
+    localStorage.setItem(weekDataKey(id), JSON.stringify(data));
+    flashSaved();
+  }
+
+  let saveTimer = null;
+  function flashSaved() {
+    const badge = document.getElementById('saveBadge');
+    badge.classList.add('show');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => badge.classList.remove('show'), 1400);
+  }
+
+  let weeksIndex = loadIndex();
+  let activeWeekId = sessionStorage.getItem(ACTIVE_WEEK_KEY);
+  if (!activeWeekId || !weeksIndex.some(w => w.id === activeWeekId)) {
+    activeWeekId = weeksIndex[0].id;
+  }
+  let weekData = loadWeekData(activeWeekId);
+
+  const todayIdx = (() => {
+    const d = new Date().getDay();
+    return d === 0 ? 6 : d - 1;
+  })();
+  let activeDayKey = sessionStorage.getItem(ACTIVE_DAY_KEY) || DAYS[todayIdx].key;
+  let mainTab = sessionStorage.getItem(ACTIVE_MAIN_TAB_KEY) || 'passage';
+  let passageSubTab = 'text'; // 'text' | 'hl'
+  let metaEditorOpen = false;
+  let peekOpen = false;
+
+  let activeColor = 'blue';
+  let rangeMode = false;
+  let rangeAnchorIdx = null;
+  let clearHlConfirm = false;
+  let deleteWeekConfirm = false;
+
+  // DOM refs
+  const weekStrip = document.getElementById('weekStrip');
+  const metaRefText = document.getElementById('metaRefText');
+  const metaWeekText = document.getElementById('metaWeekText');
+  const toggleMetaBtn = document.getElementById('toggleMetaBtn');
+  const metaEditor = document.getElementById('metaEditor');
+  const fetchRefBtn = document.getElementById('fetchRefBtn');
+  const quickFetchBtn = document.getElementById('quickFetchBtn');
+  const fetchStatusText = document.getElementById('fetchStatusText');
+  const doneMetaBtn = document.getElementById('doneMetaBtn');
+  const weekLabelInput = document.getElementById('weekLabelInput');
+  const otBtn = document.getElementById('otBtn');
+  const ntBtn = document.getElementById('ntBtn');
+  const bookSelect = document.getElementById('bookSelect');
+  const chapterSelect = document.getElementById('chapterSelect');
+  const verseStartSelect = document.getElementById('verseStartSelect');
+  const verseEndSelect = document.getElementById('verseEndSelect');
+  const refPreview = document.getElementById('refPreview');
+  const deleteWeekBtn = document.getElementById('deleteWeekBtn');
+  const deleteWeekLabel = document.getElementById('deleteWeekLabel');
+
+  const passageCol = document.getElementById('passageCol');
+  const studyCol = document.getElementById('studyCol');
+  const wideSummaryBtn = document.getElementById('wideSummaryBtn');
+
+  const passageSubPills = document.getElementById('passageSubPills');
+  const subPassageBtn = document.getElementById('subPassageBtn');
+  const subHlBtn = document.getElementById('subHlBtn');
+  const passageTextView = document.getElementById('passageTextView');
+  const hlCollectionView = document.getElementById('hlCollectionView');
+  const hlCollectionBody = document.getElementById('hlCollectionBody');
+
+  const passageTextarea = document.getElementById('passageTextarea');
+  const passageEditBox = document.getElementById('passageEditBox');
+  const passageReadBox = document.getElementById('passageReadBox');
+  const passageBody = document.getElementById('passageBody');
+  const confirmPassageBtn = document.getElementById('confirmPassageBtn');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const editPassageBtn = document.getElementById('editPassageBtn');
+  const clearHlBtn = document.getElementById('clearHlBtn');
+  const clearHlLabel = document.getElementById('clearHlLabel');
+  const rangeModeBtn = document.getElementById('rangeModeBtn');
+  const lockHlBtn = document.getElementById('lockHlBtn');
+  const hlLockedBanner = document.getElementById('hlLockedBanner');
+  const unlockHlBtn = document.getElementById('unlockHlBtn');
+  const colorSettingsBtn = document.getElementById('colorSettingsBtn');
+  const hlColorPanel = document.getElementById('hlColorPanel');
+  const hlColorRows = document.getElementById('hlColorRows');
+  const resetColorsBtn = document.getElementById('resetColorsBtn');
+  const closeColorPanelBtn = document.getElementById('closeColorPanelBtn');
+  const hlFloatingBar = document.getElementById('hlFloatingBar');
+  const hlFloatingSwatches = document.getElementById('hlFloatingSwatches');
+  const hlToolbarEl = document.querySelector('.hl-toolbar');
+  const hlHint = document.getElementById('hlHint');
+
+  const peekBox = document.getElementById('peekBox');
+  const peekToggleBtn = document.getElementById('peekToggleBtn');
+  const peekTitle = document.getElementById('peekTitle');
+  const peekBody = document.getElementById('peekBody');
+
+  const dayTabsEl = document.getElementById('dayTabs');
+  const dayTitleEl = document.getElementById('dayTitle');
+  const dayFocusEl = document.getElementById('dayFocus');
+  const dayFieldsEl = document.getElementById('dayFields');
+  const dailyModeBox = document.getElementById('dailyModeBox');
+  const summaryModeBox = document.getElementById('summaryModeBox');
+  const summaryContent = document.getElementById('summaryContent');
+  const progressText = document.getElementById('progressText');
+
+  function getWeekDisplayLabel(w) {
+    if (w.label && w.label.trim()) return w.label.trim();
+    return '새 주차';
+  }
+
+  function ensureRefObj() {
+    if (!weekData.ref) {
+      weekData.ref = { testament: 'ot', book: '창세기', chapter: 1, verseStart: 0, verseEnd: 0 };
+    }
+    return weekData.ref;
+  }
+
+  function formatRefText(ref) {
+    if (!ref || !ref.book) return '성경 본문 선택';
+    let txt = `${ref.book} ${ref.chapter || 1}장`;
+    if (ref.verseStart > 0 && ref.verseEnd > 0) {
+      txt += ref.verseStart === ref.verseEnd ? ` ${ref.verseStart}절` : ` ${ref.verseStart}~${ref.verseEnd}절`;
+    } else if (ref.verseStart > 0) {
+      txt += ` ${ref.verseStart}절~`;
+    }
+    return txt;
+  }
+
+  function renderMetaBar() {
+    const w = weeksIndex.find(x => x.id === activeWeekId);
+    metaWeekText.textContent = w ? getWeekDisplayLabel(w) : '이번 주';
+    metaRefText.textContent = weekData.ref ? formatRefText(weekData.ref) : '성경 본문 선택';
+    metaEditor.style.display = metaEditorOpen ? 'block' : 'none';
+  }
+
+  function renderBibleSelector() {
+    const ref = ensureRefObj();
+    otBtn.classList.toggle('active', ref.testament === 'ot');
+    ntBtn.classList.toggle('active', ref.testament === 'nt');
+
+    const books = ref.testament === 'nt' ? BIBLE_NT : BIBLE_OT;
+    if (!books.some(b => b[0] === ref.book)) {
+      ref.book = books[0][0];
+      ref.chapter = 1;
+    }
+
+    bookSelect.innerHTML = '';
+    books.forEach(([name]) => {
+      const o = document.createElement('option');
+      o.value = name;
+      o.textContent = name;
+      if (name === ref.book) o.selected = true;
+      bookSelect.appendChild(o);
+    });
+
+    const bookInfo = books.find(b => b[0] === ref.book) || books[0];
+    const maxCh = bookInfo[1];
+    if (!ref.chapter || ref.chapter > maxCh) ref.chapter = 1;
+
+    chapterSelect.innerHTML = '';
+    for (let c = 1; c <= maxCh; c++) {
+      const o = document.createElement('option');
+      o.value = String(c);
+      o.textContent = c + '장';
+      if (c === Number(ref.chapter)) o.selected = true;
+      chapterSelect.appendChild(o);
+    }
+
+    verseStartSelect.innerHTML = '<option value="0">시작 절 (전체)</option>';
+    verseEndSelect.innerHTML = '<option value="0">끝 절 (전체)</option>';
+    for (let v = 1; v <= 176; v++) {
+      const o1 = document.createElement('option');
+      o1.value = String(v);
+      o1.textContent = v + '절';
+      if (v === Number(ref.verseStart)) o1.selected = true;
+      verseStartSelect.appendChild(o1);
+
+      const o2 = document.createElement('option');
+      o2.value = String(v);
+      o2.textContent = v + '절';
+      if (v === Number(ref.verseEnd)) o2.selected = true;
+      verseEndSelect.appendChild(o2);
+    }
+
+    refPreview.textContent = formatRefText(ref);
+  }
+
+  function renderWeekStrip() {
+    weekStrip.innerHTML = '';
+    weeksIndex.forEach(w => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'week-chip' + (w.id === activeWeekId ? ' active' : '');
+      btn.textContent = getWeekDisplayLabel(w);
+      btn.addEventListener('click', () => {
+        if (w.id === activeWeekId) return;
+        activeWeekId = w.id;
+        sessionStorage.setItem(ACTIVE_WEEK_KEY, activeWeekId);
+        weekData = loadWeekData(activeWeekId);
+        rangeAnchorIdx = null;
+        clearHlConfirm = false;
+        deleteWeekConfirm = false;
+        renderAll();
+      });
+      weekStrip.appendChild(btn);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'week-chip';
+    addBtn.textContent = '+ 새 주차';
+    addBtn.addEventListener('click', () => {
+      const newId = 'w_' + Date.now();
+      const num = weeksIndex.length + 1;
+      weeksIndex.unshift({ id: newId, label: num + '주차' });
+      saveIndex(weeksIndex);
+      activeWeekId = newId;
+      sessionStorage.setItem(ACTIVE_WEEK_KEY, activeWeekId);
+      weekData = loadWeekData(activeWeekId);
+      saveWeekData(activeWeekId, weekData);
+      metaEditorOpen = true;
+      rangeAnchorIdx = null;
+      clearHlConfirm = false;
+      deleteWeekConfirm = false;
+      renderAll();
+    });
+    weekStrip.appendChild(addBtn);
+
+    deleteWeekBtn.style.display = weeksIndex.length > 1 ? 'inline-flex' : 'none';
+    deleteWeekLabel.textContent = deleteWeekConfirm ? '한번 더 누르면 삭제' : '이 주차 삭제';
+  }
+
+  function parseVerseMarker(tokText, isLineStart, prevVerse) {
+    // Matches "5:16", "[16]", "16절", or line-start "16" / "16." / "16)"
+    const colon = tokText.match(/^\d{1,3}:(\d{1,3})[.)]?$/);
+    if (colon) return Number(colon[1]);
+    const bracket = tokText.match(/^\[(\d{1,3})\]$/);
+    if (bracket) return Number(bracket[1]);
+    const jeol = tokText.match(/^(\d{1,3})절$/);
+    if (jeol) return Number(jeol[1]);
+    const plain = tokText.match(/^(\d{1,3})[.)]?$/);
+    if (plain) {
+      const n = Number(plain[1]);
+      if (n >= 1 && n <= 176) {
+        if (isLineStart) return n;
+        if (prevVerse && n === prevVerse + 1) return n;
+      }
+    }
+    return null;
+  }
+
+  function tokenizePassage(text) {
+    const lines = text.split(/\r?\n/);
+    let wordIdx = 0;
+    let currentVerse = (weekData.ref && weekData.ref.verseStart > 0) ? Number(weekData.ref.verseStart) : null;
+    return lines.map(line => {
+      const parts = line.split(/(\s+)/);
+      let seenWordOnLine = false;
+      return parts.filter(p => p.length > 0).map(p => {
+        if (/^\s+$/.test(p)) return { type: 'space', text: p };
+        const isLineStart = !seenWordOnLine;
+        seenWordOnLine = true;
+        const detected = parseVerseMarker(p, isLineStart, currentVerse);
+        if (detected !== null) currentVerse = detected;
+        return { type: 'word', text: p, wordIdx: wordIdx++, verse: currentVerse };
+      });
+    });
+  }
+
+  function getHighlightedGroups() {
+    if (!weekData.passage || !weekData.highlights) return {};
+    const lines = tokenizePassage(weekData.passage);
+    const hl = weekData.highlights;
+    const grouped = { blue: [], red: [], yellow: [], pink: [], green: [], purple: [], khaki: [] };
+
+    lines.forEach(tokens => {
+      let curColor = null;
+      let buf = [];
+      let startVerse = null;
+      let endVerse = null;
+      const flush = () => {
+        if (curColor && buf.length > 0 && grouped[curColor]) {
+          let label = buf.join(' ');
+          if (startVerse) {
+            label += (endVerse && endVerse !== startVerse)
+              ? ` (${startVerse}~${endVerse}절)`
+              : ` (${startVerse}절)`;
+          }
+          grouped[curColor].push(label);
+        }
+        curColor = null;
+        buf = [];
+        startVerse = null;
+        endVerse = null;
+      };
+      tokens.forEach(tok => {
+        if (tok.type !== 'word') return;
+        const c = hl[tok.wordIdx];
+        if (c && c !== 'none') {
+          if (c === curColor) {
+            buf.push(tok.text);
+            if (tok.verse) endVerse = tok.verse;
+          } else {
+            flush();
+            curColor = c;
+            buf = [tok.text];
+            startVerse = tok.verse || null;
+            endVerse = tok.verse || null;
+          }
+        } else {
+          flush();
+        }
+      });
+      flush();
+    });
+    return grouped;
+  }
+
+  function countHighlights() {
+    if (!weekData.highlights) return 0;
+    return Object.values(weekData.highlights).filter(v => v && v !== 'none').length;
+  }
+
+  function renderHighlightCollection(targetEl) {
+    targetEl.innerHTML = '';
+    const grouped = getHighlightedGroups();
+    let totalPhrases = 0;
+    HL_COLOR_META.forEach(meta => {
+      const list = grouped[meta.key] || [];
+      if (list.length === 0) return;
+      totalPhrases += list.length;
+
+      const sec = document.createElement('div');
+      sec.className = 'hl-group';
+
+      const head = document.createElement('div');
+      head.className = 'hl-group-head';
+      head.innerHTML = `<span class="hl-dot" style="background:${meta.swatch};"></span><span class="hl-group-title">${meta.label} (${list.length})</span>`;
+      sec.appendChild(head);
+
+      const chips = document.createElement('div');
+      chips.className = 'hl-chips';
+      list.forEach(phrase => {
+        const span = document.createElement('span');
+        span.className = `hl-phrase c-${meta.key}`;
+        span.textContent = phrase;
+        chips.appendChild(span);
+      });
+      sec.appendChild(chips);
+      targetEl.appendChild(sec);
+    });
+
+    if (totalPhrases === 0) {
+      const p = document.createElement('p');
+      p.className = 'empty-note';
+      p.textContent = '아직 형광펜으로 칠한 부분이 없어요. 본문에서 단어나 구절을 칠하면 색깔별로 여기에 모여요.';
+      targetEl.appendChild(p);
+    }
+  }
+
+  function renderPassageTokens(containerEl, interactive) {
+    containerEl.innerHTML = '';
+    const lines = tokenizePassage(weekData.passage);
+    const hl = weekData.highlights || {};
+
+    lines.forEach(tokens => {
+      const p = document.createElement('p');
+      p.className = 'passage-line';
+      if (tokens.length === 0) {
+        p.innerHTML = '<br>';
+      } else {
+        tokens.forEach(tok => {
+          if (tok.type === 'space') {
+            p.appendChild(document.createTextNode(tok.text));
+          } else {
+            const span = document.createElement('span');
+            span.className = 'tok';
+            const color = hl[tok.wordIdx];
+            if (color && color !== 'none') span.classList.add('c-' + color);
+            if (interactive && rangeAnchorIdx === tok.wordIdx) span.classList.add('range-anchor');
+            span.textContent = tok.text;
+            if (interactive) {
+              span.addEventListener('click', () => onTokenTap(tok.wordIdx));
+            }
+            p.appendChild(span);
+          }
+        });
+      }
+      containerEl.appendChild(p);
+    });
+  }
+
+  function renderPassage() {
+    const currentWeekObj = weeksIndex.find(w => w.id === activeWeekId);
+    weekLabelInput.value = currentWeekObj ? (currentWeekObj.label || '') : '';
+    renderBibleSelector();
+    renderMetaBar();
+
+    const hasConfirmedPassage = Boolean(weekData.confirmed && weekData.passage.trim());
+    passageSubPills.style.display = hasConfirmedPassage ? 'inline-flex' : 'none';
+
+    const hlCount = countHighlights();
+    subHlBtn.textContent = hlCount > 0 ? `형광펜 모음 (${hlCount})` : '형광펜 모음';
+
+    if (hasConfirmedPassage) {
+      passageEditBox.style.display = 'none';
+      passageReadBox.style.display = 'block';
+      if (passageSubTab === 'hl') {
+        subPassageBtn.classList.remove('active');
+        subHlBtn.classList.add('active');
+        passageTextView.style.display = 'none';
+        hlCollectionView.style.display = 'block';
+        renderHighlightCollection(hlCollectionBody);
+      } else {
+        subPassageBtn.classList.add('active');
+        subHlBtn.classList.remove('active');
+        passageTextView.style.display = 'block';
+        hlCollectionView.style.display = 'none';
+        const locked = Boolean(weekData.hlLocked);
+        if (hlToolbarEl) hlToolbarEl.style.display = locked ? 'none' : 'flex';
+        hlLockedBanner.style.display = locked ? 'flex' : 'none';
+        if (locked) {
+          hlColorPanel.style.display = 'none';
+          hlHint.style.display = 'none';
+        }
+        renderPassageTokens(passageBody, !locked);
+      }
+    } else {
+      passageEditBox.style.display = 'block';
+      passageReadBox.style.display = 'none';
+      passageTextarea.value = weekData.passage || '';
+      cancelEditBtn.style.display = 'none';
+    }
+
+    // Peek box in Study tab
+    if (hasConfirmedPassage) {
+      peekBox.style.display = 'block';
+      peekTitle.textContent = peekOpen ? '본문 접기' : `본문 펼쳐보기 (${formatRefText(weekData.ref)})`;
+      peekBody.style.display = peekOpen ? 'block' : 'none';
+      if (peekOpen) renderPassageTokens(peekBody, false);
+    } else {
+      peekBox.style.display = 'none';
+    }
+
+    clearHlLabel.textContent = clearHlConfirm ? '한번 더 누르면 초기화' : '형광펜 지우기';
+  }
+
+  function onTokenTap(idx) {
+    clearHlConfirm = false;
+    clearHlLabel.textContent = '형광펜 지우기';
+    if (!weekData.highlights) weekData.highlights = {};
+
+    if (rangeMode) {
+      if (rangeAnchorIdx === null) {
+        rangeAnchorIdx = idx;
+        hlHint.textContent = '끝 단어를 탭하면 그 사이가 한 번에 칠해져요.';
+        renderPassageTokens(passageBody, true);
+        return;
+      } else {
+        const start = Math.min(rangeAnchorIdx, idx);
+        const end = Math.max(rangeAnchorIdx, idx);
+        for (let i = start; i <= end; i++) {
+          if (activeColor === 'none') delete weekData.highlights[i];
+          else weekData.highlights[i] = activeColor;
+        }
+        rangeAnchorIdx = null;
+        hlHint.textContent = "단어를 탭하면 칠해져요. 긴 구절은 '이어칠하기'를 켜고 시작·끝 단어를 누르세요.";
+        saveWeekData(activeWeekId, weekData);
+        renderPassage();
+        return;
+      }
+    }
+
+    if (activeColor === 'none' || weekData.highlights[idx] === activeColor) {
+      delete weekData.highlights[idx];
+    } else {
+      weekData.highlights[idx] = activeColor;
+    }
+    saveWeekData(activeWeekId, weekData);
+    renderPassage();
+  }
+
+  function isDayFilled(dayKey) {
+    const dayObj = (weekData.days && weekData.days[dayKey]) || {};
+    if (dayKey === 'mon') {
+      if (Array.isArray(weekData.readChecks) && weekData.readChecks.some(Boolean)) return true;
+      if (Array.isArray(dayObj.items) && dayObj.items.some(t => typeof t === 'string' && t.trim().length > 0)) return true;
+      return typeof dayObj.main === 'string' && dayObj.main.trim().length > 0;
+    }
+    if (dayKey === 'tue') {
+      return ['father', 'son', 'spirit'].some(k =>
+        Array.isArray(dayObj[k]) && dayObj[k].some(t => typeof t === 'string' && t.trim().length > 0)
+      ) || (typeof dayObj.main === 'string' && dayObj.main.trim().length > 0);
+    }
+    if (dayKey === 'wed') {
+      return ['repeat', 'contrast', 'conjunction', 'command'].some(k =>
+        Array.isArray(dayObj[k]) && dayObj[k].some(t => typeof t === 'string' && t.trim().length > 0)
+      ) || (typeof dayObj.main === 'string' && dayObj.main.trim().length > 0);
+    }
+    if (dayKey === 'thu') {
+      if (Array.isArray(dayObj.thuItems)) {
+        return dayObj.thuItems.some(it => it && ((it.quote && it.quote.trim()) || (it.comment && it.comment.trim())));
+      }
+      return typeof dayObj.main === 'string' && dayObj.main.trim().length > 0;
+    }
+    return Object.values(dayObj).some(v => typeof v === 'string' && v.trim().length > 0);
+  }
+
+  function renderDayTabs() {
+    dayTabsEl.innerHTML = '';
+    let filledCount = 0;
+    DAYS.forEach(d => {
+      const filled = isDayFilled(d.key);
+      if (filled) filledCount++;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-tab' + (d.key === activeDayKey ? ' active' : '') + (filled ? ' filled' : '');
+      btn.innerHTML = `<span>${d.label}</span><span class="day-dot"></span>`;
+      btn.addEventListener('click', () => {
+        activeDayKey = d.key;
+        sessionStorage.setItem(ACTIVE_DAY_KEY, activeDayKey);
+        renderDayTabs();
+        renderDayFields();
+      });
+      dayTabsEl.appendChild(btn);
+    });
+    progressText.textContent = `${filledCount}/7일 기록됨`;
+  }
+
+  function renderNumberedListGroup(parentEl, labelText, arr, placeholderSuffix, bulletStyle = 'number', hlColor = null) {
+    if (arr.length === 0) arr.push('');
+
+    const group = document.createElement('div');
+    group.className = 'field-group';
+    const label = document.createElement('label');
+    label.className = 'field-label';
+    label.textContent = labelText;
+    group.appendChild(label);
+
+    if (hlColor) {
+      const grouped = getHighlightedGroups();
+      const phrases = grouped[hlColor] || [];
+      if (phrases.length > 0) {
+        const refRow = document.createElement('div');
+        refRow.className = 'hl-inline-ref';
+        phrases.forEach(ph => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `hl-inline-chip c-${hlColor}`;
+          chip.textContent = ph;
+          chip.title = '누르면 아래 칸에 바로 들어가요';
+          chip.addEventListener('click', () => {
+            const emptyIdx = arr.findIndex(x => !x || !x.trim());
+            if (emptyIdx >= 0) {
+              arr[emptyIdx] = ph;
+            } else {
+              arr.push(ph);
+            }
+            saveWeekData(activeWeekId, weekData);
+            renderDayTabs();
+            renderDayFields();
+          });
+          refRow.appendChild(chip);
+        });
+        group.appendChild(refRow);
+      }
+    }
+
+    const listEl = document.createElement('div');
+    listEl.className = 'num-list';
+
+    const autoResize = (el) => {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    };
+
+    const renderItems = (focusIdx) => {
+      listEl.innerHTML = '';
+      arr.forEach((text, i) => {
+        const row = document.createElement('div');
+        row.className = 'num-row';
+
+        const badge = document.createElement('span');
+        badge.className = 'num-badge';
+        badge.textContent = bulletStyle === 'dash' ? '-' : (i + 1) + '.';
+
+        const inp = document.createElement('textarea');
+        inp.className = 'num-input';
+        inp.rows = 1;
+        inp.placeholder = bulletStyle === 'dash' ? placeholderSuffix : `${i + 1}번째 ${placeholderSuffix}`;
+        inp.value = text;
+        inp.addEventListener('input', () => {
+          arr[i] = inp.value;
+          autoResize(inp);
+          saveWeekData(activeWeekId, weekData);
+          renderDayTabs();
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            arr.splice(i + 1, 0, '');
+            saveWeekData(activeWeekId, weekData);
+            renderItems(i + 1);
+          }
+        });
+
+        row.appendChild(badge);
+        row.appendChild(inp);
+
+        if (arr.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'num-del-btn';
+          delBtn.setAttribute('aria-label', (i + 1) + '번 삭제');
+          delBtn.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>';
+          delBtn.addEventListener('click', () => {
+            arr.splice(i, 1);
+            saveWeekData(activeWeekId, weekData);
+            renderDayTabs();
+            renderItems();
+          });
+          row.appendChild(delBtn);
+        }
+
+        listEl.appendChild(row);
+        requestAnimationFrame(() => {
+          autoResize(inp);
+          if (focusIdx === i) inp.focus();
+        });
+      });
+    };
+
+    renderItems();
+    group.appendChild(listEl);
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'add-line-btn';
+    addBtn.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span>한 문장 추가</span>';
+    addBtn.addEventListener('click', () => {
+      arr.push('');
+      saveWeekData(activeWeekId, weekData);
+      renderItems(arr.length - 1);
+    });
+    group.appendChild(addBtn);
+
+    parentEl.appendChild(group);
+  }
+
+  function renderDayFields() {
+    const dayDef = DAYS.find(d => d.key === activeDayKey) || DAYS[0];
+    dayTitleEl.textContent = dayDef.name;
+    dayFocusEl.textContent = dayDef.focus;
+    dayFieldsEl.innerHTML = '';
+
+    if (!weekData.days) weekData.days = {};
+    if (!weekData.days[dayDef.key]) weekData.days[dayDef.key] = {};
+
+    if (dayDef.hasReadChecks) {
+      const group = document.createElement('div');
+      group.className = 'field-group';
+      const label = document.createElement('label');
+      label.className = 'field-label';
+      label.textContent = '본문 읽기 체크';
+      group.appendChild(label);
+
+      const checksWrap = document.createElement('div');
+      checksWrap.className = 'read-checks';
+      const checks = Array.isArray(weekData.readChecks) ? weekData.readChecks : [false, false, false];
+      ['1회 읽기', '2회 읽기', '3회 읽기'].forEach((text, i) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'check-chip' + (checks[i] ? ' checked' : '');
+        chip.innerHTML = (checks[i] ? '<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>' : '') + `<span>${text}</span>`;
+        chip.addEventListener('click', () => {
+          if (!Array.isArray(weekData.readChecks)) weekData.readChecks = [false, false, false];
+          weekData.readChecks[i] = !weekData.readChecks[i];
+          saveWeekData(activeWeekId, weekData);
+          renderDayTabs();
+          renderDayFields();
+        });
+        checksWrap.appendChild(chip);
+      });
+      group.appendChild(checksWrap);
+      dayFieldsEl.appendChild(group);
+    }
+
+    if (dayDef.numberedList) {
+      const monObj = weekData.days[dayDef.key];
+      if (!Array.isArray(monObj.items)) {
+        if (typeof monObj.main === 'string' && monObj.main.trim()) {
+          monObj.items = monObj.main.split(/\r?\n/).filter(s => s.trim().length > 0);
+        } else {
+          monObj.items = [''];
+        }
+      }
+      renderNumberedListGroup(dayFieldsEl, '자세히 읽기 (알게 된 점 한 문장씩)', monObj.items, '알게 된 점을 적어보세요', 'number');
+    }
+
+    if (Array.isArray(dayDef.numberedCategories)) {
+      const catObj = weekData.days[dayDef.key];
+      dayDef.numberedCategories.forEach(cat => {
+        if (!Array.isArray(catObj[cat.id])) catObj[cat.id] = [''];
+        renderNumberedListGroup(dayFieldsEl, cat.label, catObj[cat.id], cat.placeholder, 'number', cat.hlColor || null);
+      });
+    }
+
+    if (Array.isArray(dayDef.bulletCategories)) {
+      const catObj = weekData.days[dayDef.key];
+      dayDef.bulletCategories.forEach(cat => {
+        if (!Array.isArray(catObj[cat.id])) catObj[cat.id] = [''];
+        renderNumberedListGroup(dayFieldsEl, cat.label, catObj[cat.id], cat.placeholder, 'dash', cat.hlColor || null);
+      });
+    }
+
+    if (dayDef.thuCommentList) {
+      const thuObj = weekData.days[dayDef.key];
+      if (!Array.isArray(thuObj.thuItems)) {
+        thuObj.thuItems = [{ quote: '', comment: typeof thuObj.main === 'string' ? thuObj.main : '' }];
+      }
+      if (thuObj.thuItems.length === 0) thuObj.thuItems = [{ quote: '', comment: '' }];
+
+      const monItemsRaw = (weekData.days.mon && Array.isArray(weekData.days.mon.items)) ? weekData.days.mon.items : [];
+      const monOptions = monItemsRaw
+        .map((s, idx) => ({ idx: idx + 1, text: (typeof s === 'string' ? s.trim() : '') }))
+        .filter(x => x.text.length > 0);
+
+      const group = document.createElement('div');
+      group.className = 'field-group';
+      const label = document.createElement('label');
+      label.className = 'field-label';
+      label.textContent = '은혜와 교훈 (알게 된 점 끌어와 코멘트 달기)';
+      group.appendChild(label);
+
+      const listEl = document.createElement('div');
+      const autoResize = (el) => {
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+      };
+
+      const renderThuItems = () => {
+        listEl.innerHTML = '';
+        thuObj.thuItems.forEach((item, i) => {
+          const card = document.createElement('div');
+          card.className = 'thu-card';
+
+          const head = document.createElement('div');
+          head.className = 'thu-card-head';
+
+          const num = document.createElement('span');
+          num.className = 'thu-num';
+          num.textContent = (i + 1) + '.';
+          head.appendChild(num);
+
+          const sel = document.createElement('select');
+          sel.className = 'thu-select';
+          const defOpt = document.createElement('option');
+          defOpt.value = '';
+          defOpt.textContent = monOptions.length > 0 ? '월요일 알게 된 점에서 가져오기…' : '월요일에 적은 문장이 아직 없어요';
+          sel.appendChild(defOpt);
+          monOptions.forEach(opt => {
+            const o = document.createElement('option');
+            o.value = `${opt.idx}. ${opt.text}`;
+            const preview = opt.text.length > 26 ? opt.text.slice(0, 26) + '…' : opt.text;
+            o.textContent = `${opt.idx}. ${preview}`;
+            sel.appendChild(o);
+          });
+          sel.addEventListener('change', () => {
+            if (!sel.value) return;
+            item.quote = sel.value;
+            quoteInput.value = sel.value;
+            autoResize(quoteInput);
+            sel.value = '';
+            saveWeekData(activeWeekId, weekData);
+            renderDayTabs();
+          });
+          head.appendChild(sel);
+
+          if (thuObj.thuItems.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'num-del-btn';
+            delBtn.setAttribute('aria-label', (i + 1) + '번 삭제');
+            delBtn.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>';
+            delBtn.addEventListener('click', () => {
+              thuObj.thuItems.splice(i, 1);
+              saveWeekData(activeWeekId, weekData);
+              renderDayTabs();
+              renderThuItems();
+            });
+            head.appendChild(delBtn);
+          }
+
+          card.appendChild(head);
+
+          const quoteInput = document.createElement('textarea');
+          quoteInput.className = 'thu-quote-input';
+          quoteInput.rows = 1;
+          quoteInput.placeholder = '가져온 알게 된 점 (또는 직접 입력)';
+          quoteInput.value = item.quote || '';
+          quoteInput.addEventListener('input', () => {
+            item.quote = quoteInput.value;
+            autoResize(quoteInput);
+            saveWeekData(activeWeekId, weekData);
+            renderDayTabs();
+          });
+          card.appendChild(quoteInput);
+
+          const commentInput = document.createElement('textarea');
+          commentInput.className = 'thu-comment-input';
+          commentInput.placeholder = '이 내용에서 받은 은혜와 교훈을 코멘트처럼 적어보세요';
+          commentInput.value = item.comment || '';
+          commentInput.addEventListener('input', () => {
+            item.comment = commentInput.value;
+            saveWeekData(activeWeekId, weekData);
+            renderDayTabs();
+          });
+          card.appendChild(commentInput);
+
+          listEl.appendChild(card);
+          requestAnimationFrame(() => autoResize(quoteInput));
+        });
+      };
+
+      renderThuItems();
+      group.appendChild(listEl);
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'add-line-btn';
+      addBtn.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span>은혜와 교훈 추가</span>';
+      addBtn.addEventListener('click', () => {
+        thuObj.thuItems.push({ quote: '', comment: '' });
+        saveWeekData(activeWeekId, weekData);
+        renderThuItems();
+      });
+      group.appendChild(addBtn);
+
+      dayFieldsEl.appendChild(group);
+    }
+
+    dayDef.fields.forEach(f => {
+      const group = document.createElement('div');
+      group.className = 'field-group';
+      const label = document.createElement('label');
+      label.className = 'field-label';
+      label.textContent = f.label;
+      group.appendChild(label);
+
+      const ta = document.createElement('textarea');
+      ta.className = 'textarea-input' + (f.narrative ? ' narrative-area' : '');
+      ta.placeholder = f.placeholder;
+      ta.value = weekData.days[dayDef.key][f.id] || '';
+      ta.addEventListener('input', () => {
+        weekData.days[dayDef.key][f.id] = ta.value;
+        saveWeekData(activeWeekId, weekData);
+        renderDayTabs();
+      });
+      group.appendChild(ta);
+      dayFieldsEl.appendChild(group);
+    });
+  }
+
+  function renderSummary() {
+    summaryContent.innerHTML = '';
+
+    // Include Highlighted phrases at top of Summary if any
+    if (countHighlights() > 0) {
+      const hlSec = document.createElement('div');
+      hlSec.className = 'summary-day';
+      const h = document.createElement('h3');
+      h.className = 'summary-day-title';
+      h.textContent = '본문 형광펜 모음';
+      hlSec.appendChild(h);
+      const wrap = document.createElement('div');
+      wrap.className = 'summary-item';
+      renderHighlightCollection(wrap);
+      hlSec.appendChild(wrap);
+      summaryContent.appendChild(hlSec);
+    }
+
+    let any = countHighlights() > 0;
+    DAYS.forEach(d => {
+      const dayObj = (weekData.days && weekData.days[d.key]) || {};
+      const entries = d.fields
+        .map(f => ({ label: f.label, val: (dayObj[f.id] || '').trim() }))
+        .filter(x => x.val.length > 0);
+
+      if (d.numberedList && Array.isArray(dayObj.items)) {
+        const numbered = dayObj.items.map(s => (typeof s === 'string' ? s.trim() : '')).filter(Boolean);
+        if (numbered.length > 0) {
+          entries.unshift({ label: '자세히 읽기', val: numbered.map((s, idx) => `${idx + 1}. ${s}`).join('\n') });
+        }
+      }
+
+      if (Array.isArray(d.numberedCategories)) {
+        d.numberedCategories.forEach(cat => {
+          const arr = dayObj[cat.id];
+          if (Array.isArray(arr)) {
+            const numbered = arr.map(s => (typeof s === 'string' ? s.trim() : '')).filter(Boolean);
+            if (numbered.length > 0) {
+              entries.push({ label: cat.label, val: numbered.map((s, idx) => `${idx + 1}. ${s}`).join('\n') });
+            }
+          }
+        });
+      }
+
+      if (Array.isArray(d.bulletCategories)) {
+        d.bulletCategories.forEach(cat => {
+          const arr = dayObj[cat.id];
+          if (Array.isArray(arr)) {
+            const items = arr.map(s => (typeof s === 'string' ? s.trim() : '')).filter(Boolean);
+            if (items.length > 0) {
+              entries.push({ label: cat.label, val: items.map(s => `- ${s}`).join('\n') });
+            }
+          }
+        });
+      }
+
+      if (d.thuCommentList && Array.isArray(dayObj.thuItems)) {
+        const filledThu = dayObj.thuItems
+          .map((it, idx) => {
+            const q = (it && it.quote ? it.quote.trim() : '');
+            const c = (it && it.comment ? it.comment.trim() : '');
+            if (!q && !c) return '';
+            let line = `${idx + 1}.`;
+            if (q) line += ` [${q}]`;
+            if (c) line += (q ? `\n   → ${c}` : ` ${c}`);
+            return line;
+          })
+          .filter(Boolean);
+        if (filledThu.length > 0) entries.push({ label: '은혜와 교훈', val: filledThu.join('\n\n') });
+      }
+
+      const checks = d.hasReadChecks && Array.isArray(weekData.readChecks)
+        ? weekData.readChecks.filter(Boolean).length
+        : 0;
+
+      if (entries.length === 0 && checks === 0) return;
+      any = true;
+
+      const sec = document.createElement('div');
+      sec.className = 'summary-day';
+      const h = document.createElement('h3');
+      h.className = 'summary-day-title';
+      h.textContent = `${d.name} · ${d.focus}`;
+      sec.appendChild(h);
+
+      if (checks > 0) {
+        const item = document.createElement('div');
+        item.className = 'summary-item';
+        item.innerHTML = `<div class="summary-item-label">본문 읽기</div><div class="summary-item-val">${checks}회 완료</div>`;
+        sec.appendChild(item);
+      }
+
+      entries.forEach(e => {
+        const item = document.createElement('div');
+        item.className = 'summary-item';
+        const l = document.createElement('div');
+        l.className = 'summary-item-label';
+        l.textContent = e.label;
+        const v = document.createElement('div');
+        v.className = 'summary-item-val';
+        v.textContent = e.val;
+        item.appendChild(l);
+        item.appendChild(v);
+        sec.appendChild(item);
+      });
+
+      summaryContent.appendChild(sec);
+    });
+
+    if (!any) {
+      const p = document.createElement('p');
+      p.className = 'empty-note';
+      p.textContent = '아직 기록된 내용이 없어요. 요일별 기록이나 형광펜을 채우면 여기에 한눈에 모여요.';
+      summaryContent.appendChild(p);
+    }
+  }
+
+  function renderMainTabs() {
+    document.querySelectorAll('.main-nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === mainTab);
+    });
+
+    if (mainTab === 'passage') {
+      passageCol.classList.remove('mobile-hidden');
+      studyCol.classList.add('mobile-hidden');
+      dailyModeBox.style.display = 'block';
+      summaryModeBox.style.display = 'none';
+    } else if (mainTab === 'study') {
+      passageCol.classList.add('mobile-hidden');
+      studyCol.classList.remove('mobile-hidden');
+      dailyModeBox.style.display = 'block';
+      summaryModeBox.style.display = 'none';
+      renderDayFields();
+    } else {
+      passageCol.classList.add('mobile-hidden');
+      studyCol.classList.remove('mobile-hidden');
+      dailyModeBox.style.display = 'none';
+      summaryModeBox.style.display = 'block';
+      renderSummary();
+    }
+    wideSummaryBtn.classList.toggle('active', mainTab === 'summary');
+  }
+
+  function renderAll() {
+    renderWeekStrip();
+    renderPassage();
+    renderDayTabs();
+    renderMainTabs();
+    syncFloatingBarSwatches();
+    updateFloatingBarVisibility();
+  }
+
+  function getBookNumber(ref) {
+    if (!ref || !ref.book) return 1;
+    const otIdx = BIBLE_OT.findIndex(b => b[0] === ref.book);
+    if (otIdx >= 0) return otIdx + 1;
+    const ntIdx = BIBLE_NT.findIndex(b => b[0] === ref.book);
+    if (ntIdx >= 0) return 39 + ntIdx + 1;
+    return 1;
+  }
+
+  async function fetchSelectedPassage(fromMeta) {
+    const ref = ensureRefObj();
+    const bookNum = getBookNumber(ref);
+    const ch = Number(ref.chapter) || 1;
+    const st = Number(ref.verseStart) || 0;
+    const en = Number(ref.verseEnd) || 0;
+
+    const btn = fromMeta ? fetchRefBtn : quickFetchBtn;
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '불러오는 중…';
+    if (fetchStatusText) fetchStatusText.textContent = `${formatRefText(ref)} 불러오는 중…`;
+
+    try {
+      const res = await fetch(`https://bolls.life/get-text/KRV/${bookNum}/${ch}/`);
+      const data = await res.json();
+      const filtered = (Array.isArray(data) ? data : []).filter(v => {
+        const vn = Number(v.verse);
+        if (st > 0 && vn < st) return false;
+        if (en > 0 && vn > en) return false;
+        return true;
+      }).map(v => `${v.verse} ${String(v.text || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()}`);
+      if (filtered.length === 0) {
+        if (fetchStatusText) fetchStatusText.textContent = '본문을 불러오지 못했어요. 직접 붙여넣어 주세요.';
+      } else {
+        weekData.passage = filtered.join('\n');
+        weekData.highlights = {};
+        weekData.confirmed = true;
+        passageSubTab = 'text';
+        if (fromMeta) metaEditorOpen = false;
+        mainTab = 'passage';
+        sessionStorage.setItem(ACTIVE_MAIN_TAB_KEY, mainTab);
+        saveWeekData(activeWeekId, weekData);
+        renderAll();
+      }
+    } catch (e) {
+      if (fetchStatusText) fetchStatusText.textContent = '연결에 문제가 있어 직접 붙여넣어 주세요.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
+  fetchRefBtn.addEventListener('click', () => fetchSelectedPassage(true));
+  quickFetchBtn.addEventListener('click', () => fetchSelectedPassage(false));
+
+  // Event listeners
+  toggleMetaBtn.addEventListener('click', () => {
+    metaEditorOpen = !metaEditorOpen;
+    renderMetaBar();
+  });
+
+  doneMetaBtn.addEventListener('click', () => {
+    metaEditorOpen = false;
+    renderMetaBar();
+  });
+
+  weekLabelInput.addEventListener('input', () => {
+    const w = weeksIndex.find(x => x.id === activeWeekId);
+    if (w) {
+      w.label = weekLabelInput.value;
+      saveIndex(weeksIndex);
+      renderWeekStrip();
+      renderMetaBar();
+    }
+  });
+
+  otBtn.addEventListener('click', () => {
+    const ref = ensureRefObj();
+    if (ref.testament === 'ot') return;
+    ref.testament = 'ot';
+    ref.book = BIBLE_OT[0][0];
+    ref.chapter = 1;
+    saveWeekData(activeWeekId, weekData);
+    renderBibleSelector();
+    renderMetaBar();
+  });
+
+  ntBtn.addEventListener('click', () => {
+    const ref = ensureRefObj();
+    if (ref.testament === 'nt') return;
+    ref.testament = 'nt';
+    ref.book = BIBLE_NT[0][0];
+    ref.chapter = 1;
+    saveWeekData(activeWeekId, weekData);
+    renderBibleSelector();
+    renderMetaBar();
+  });
+
+  bookSelect.addEventListener('change', () => {
+    const ref = ensureRefObj();
+    ref.book = bookSelect.value;
+    ref.chapter = 1;
+    saveWeekData(activeWeekId, weekData);
+    renderBibleSelector();
+    renderMetaBar();
+  });
+
+  chapterSelect.addEventListener('change', () => {
+    const ref = ensureRefObj();
+    ref.chapter = Number(chapterSelect.value) || 1;
+    saveWeekData(activeWeekId, weekData);
+    refPreview.textContent = formatRefText(ref);
+    renderMetaBar();
+  });
+
+  verseStartSelect.addEventListener('change', () => {
+    const ref = ensureRefObj();
+    ref.verseStart = Number(verseStartSelect.value) || 0;
+    if (ref.verseStart > 0 && ref.verseEnd > 0 && ref.verseEnd < ref.verseStart) {
+      ref.verseEnd = ref.verseStart;
+      verseEndSelect.value = String(ref.verseEnd);
+    }
+    saveWeekData(activeWeekId, weekData);
+    refPreview.textContent = formatRefText(ref);
+    renderMetaBar();
+  });
+
+  verseEndSelect.addEventListener('change', () => {
+    const ref = ensureRefObj();
+    ref.verseEnd = Number(verseEndSelect.value) || 0;
+    if (ref.verseStart > 0 && ref.verseEnd > 0 && ref.verseEnd < ref.verseStart) {
+      ref.verseStart = ref.verseEnd;
+      verseStartSelect.value = String(ref.verseStart);
+    }
+    saveWeekData(activeWeekId, weekData);
+    refPreview.textContent = formatRefText(ref);
+    renderMetaBar();
+  });
+
+  document.querySelectorAll('.main-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mainTab = btn.dataset.tab;
+      sessionStorage.setItem(ACTIVE_MAIN_TAB_KEY, mainTab);
+      renderMainTabs();
+    });
+  });
+
+  wideSummaryBtn.addEventListener('click', () => {
+    mainTab = mainTab === 'summary' ? 'study' : 'summary';
+    sessionStorage.setItem(ACTIVE_MAIN_TAB_KEY, mainTab);
+    renderMainTabs();
+  });
+
+  subPassageBtn.addEventListener('click', () => {
+    passageSubTab = 'text';
+    renderPassage();
+  });
+
+  subHlBtn.addEventListener('click', () => {
+    passageSubTab = 'hl';
+    renderPassage();
+  });
+
+  peekToggleBtn.addEventListener('click', () => {
+    peekOpen = !peekOpen;
+    renderPassage();
+  });
+
+  confirmPassageBtn.addEventListener('click', () => {
+    const val = passageTextarea.value.trim();
+    if (!val) {
+      passageTextarea.focus();
+      return;
+    }
+    if (val !== weekData.passage) weekData.highlights = {};
+    weekData.passage = passageTextarea.value;
+    weekData.confirmed = true;
+    passageSubTab = 'text';
+    saveWeekData(activeWeekId, weekData);
+    renderPassage();
+  });
+
+  editPassageBtn.addEventListener('click', () => {
+    passageEditBox.style.display = 'block';
+    passageReadBox.style.display = 'none';
+    cancelEditBtn.style.display = 'inline-flex';
+    passageTextarea.value = weekData.passage || '';
+  });
+
+  cancelEditBtn.addEventListener('click', () => {
+    renderPassage();
+  });
+
+  clearHlBtn.addEventListener('click', () => {
+    if (!clearHlConfirm) {
+      clearHlConfirm = true;
+      clearHlLabel.textContent = '한번 더 누르면 초기화';
+      return;
+    }
+    clearHlConfirm = false;
+    weekData.highlights = {};
+    rangeAnchorIdx = null;
+    saveWeekData(activeWeekId, weekData);
+    renderPassage();
+  });
+
+  function syncFloatingBarSwatches() {
+    hlFloatingSwatches.innerHTML = '';
+    HL_COLOR_META.forEach(meta => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hl-swatch' + (activeColor === meta.key ? ' active' : '');
+      btn.style.background = `var(--hl-swatch-${meta.key})`;
+      btn.textContent = meta.label;
+      btn.addEventListener('click', () => selectHighlighterColor(meta.key));
+      hlFloatingSwatches.appendChild(btn);
+    });
+    const eraser = document.createElement('button');
+    eraser.type = 'button';
+    eraser.className = 'hl-swatch eraser' + (activeColor === 'none' ? ' active' : '');
+    eraser.textContent = '지우개';
+    eraser.addEventListener('click', () => selectHighlighterColor('none'));
+    hlFloatingSwatches.appendChild(eraser);
+
+    const rangeClone = document.createElement('button');
+    rangeClone.type = 'button';
+    rangeClone.className = 'hl-mode-btn' + (rangeMode ? ' active' : '');
+    rangeClone.textContent = '이어칠하기';
+    rangeClone.style.flexShrink = '0';
+    rangeClone.addEventListener('click', () => rangeModeBtn.click());
+    hlFloatingSwatches.appendChild(rangeClone);
+
+    const lockClone = document.createElement('button');
+    lockClone.type = 'button';
+    lockClone.className = 'hl-mode-btn active';
+    lockClone.textContent = '완료·잠금';
+    lockClone.style.flexShrink = '0';
+    lockClone.addEventListener('click', () => lockHlBtn.click());
+    hlFloatingSwatches.appendChild(lockClone);
+  }
+
+  function updateFloatingBarVisibility() {
+    const onPassageText = (mainTab === 'passage' || window.innerWidth >= 780)
+      && Boolean(weekData.confirmed && weekData.passage.trim())
+      && passageSubTab === 'text'
+      && passageReadBox.style.display !== 'none'
+      && !weekData.hlLocked;
+    if (!onPassageText || !hlToolbarEl) {
+      hlFloatingBar.classList.remove('visible');
+      return;
+    }
+    const rect = hlToolbarEl.getBoundingClientRect();
+    const scrolledPast = rect.bottom < 12;
+    hlFloatingBar.classList.toggle('visible', scrolledPast);
+  }
+
+  function selectHighlighterColor(color) {
+    activeColor = color;
+    document.querySelectorAll('.hl-toolbar .hl-swatch').forEach(b => {
+      b.classList.toggle('active', b.dataset.color === color);
+    });
+    rangeAnchorIdx = null;
+    syncFloatingBarSwatches();
+    renderPassageTokens(passageBody, true);
+  }
+
+  document.querySelectorAll('.hl-toolbar .hl-swatch').forEach(btn => {
+    btn.addEventListener('click', () => selectHighlighterColor(btn.dataset.color));
+  });
+
+  window.addEventListener('scroll', updateFloatingBarVisibility, { passive: true });
+  window.addEventListener('resize', updateFloatingBarVisibility, { passive: true });
+  syncFloatingBarSwatches();
+
+  function renderColorSettingsPanel() {
+    hlColorRows.innerHTML = '';
+    HL_COLOR_META.forEach(meta => {
+      const row = document.createElement('div');
+      row.className = 'hl-color-row';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'hl-color-row-label';
+      lbl.textContent = meta.label;
+      row.appendChild(lbl);
+
+      const choices = document.createElement('div');
+      choices.className = 'hl-color-choices';
+
+      PRESET_SWATCHES.forEach(hex => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'hl-choice-dot' + (customColors[meta.key].toLowerCase() === hex.toLowerCase() ? ' active' : '');
+        dot.style.background = hex;
+        dot.setAttribute('aria-label', `${meta.label} 색상 선택`);
+        dot.addEventListener('click', () => {
+          customColors[meta.key] = hex;
+          localStorage.setItem(COLORS_KEY, JSON.stringify(customColors));
+          applyCustomColors();
+          flashSaved();
+          renderColorSettingsPanel();
+        });
+        choices.appendChild(dot);
+      });
+
+      const picker = document.createElement('input');
+      picker.type = 'color';
+      picker.className = 'hl-custom-picker';
+      picker.value = customColors[meta.key];
+      picker.setAttribute('aria-label', `${meta.label} 직접 색상 선택`);
+      picker.addEventListener('input', () => {
+        customColors[meta.key] = picker.value;
+        localStorage.setItem(COLORS_KEY, JSON.stringify(customColors));
+        applyCustomColors();
+        flashSaved();
+        renderColorSettingsPanel();
+      });
+      choices.appendChild(picker);
+
+      row.appendChild(choices);
+      hlColorRows.appendChild(row);
+    });
+  }
+
+  colorSettingsBtn.addEventListener('click', () => {
+    const open = hlColorPanel.style.display === 'none';
+    hlColorPanel.style.display = open ? 'block' : 'none';
+    colorSettingsBtn.classList.toggle('active', open);
+    if (open) renderColorSettingsPanel();
+  });
+
+  closeColorPanelBtn.addEventListener('click', () => {
+    hlColorPanel.style.display = 'none';
+    colorSettingsBtn.classList.remove('active');
+  });
+
+  resetColorsBtn.addEventListener('click', () => {
+    customColors = { ...DEFAULT_HL_HEX };
+    localStorage.setItem(COLORS_KEY, JSON.stringify(customColors));
+    applyCustomColors();
+    flashSaved();
+    renderColorSettingsPanel();
+  });
+
+  lockHlBtn.addEventListener('click', () => {
+    weekData.hlLocked = true;
+    rangeMode = false;
+    rangeAnchorIdx = null;
+    rangeModeBtn.classList.remove('active');
+    hlHint.style.display = 'none';
+    hlColorPanel.style.display = 'none';
+    colorSettingsBtn.classList.remove('active');
+    saveWeekData(activeWeekId, weekData);
+    renderPassage();
+    updateFloatingBarVisibility();
+  });
+
+  unlockHlBtn.addEventListener('click', () => {
+    weekData.hlLocked = false;
+    saveWeekData(activeWeekId, weekData);
+    renderPassage();
+    updateFloatingBarVisibility();
+  });
+
+  rangeModeBtn.addEventListener('click', () => {
+    rangeMode = !rangeMode;
+    rangeAnchorIdx = null;
+    rangeModeBtn.classList.toggle('active', rangeMode);
+    hlHint.style.display = rangeMode ? 'block' : 'none';
+    hlHint.textContent = '이어칠하기 켜짐: 시작 단어와 끝 단어를 차례로 탭하세요.';
+    syncFloatingBarSwatches();
+    renderPassageTokens(passageBody, true);
+  });
+
+  deleteWeekBtn.addEventListener('click', () => {
+    if (weeksIndex.length <= 1) return;
+    if (!deleteWeekConfirm) {
+      deleteWeekConfirm = true;
+      deleteWeekLabel.textContent = '한번 더 누르면 삭제';
+      return;
+    }
+    deleteWeekConfirm = false;
+    localStorage.removeItem(weekDataKey(activeWeekId));
+    weeksIndex = weeksIndex.filter(w => w.id !== activeWeekId);
+    saveIndex(weeksIndex);
+    activeWeekId = weeksIndex[0].id;
+    sessionStorage.setItem(ACTIVE_WEEK_KEY, activeWeekId);
+    weekData = loadWeekData(activeWeekId);
+    metaEditorOpen = false;
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
