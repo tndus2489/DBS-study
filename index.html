@@ -1440,68 +1440,79 @@
     gap: 6px;
   }
 
-  /* Monday: paragraph titles with verse range */
+  /* Monday: paragraph titles with verse range (matches .num-list / .num-row) */
   .para-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
     width: 100%;
     box-sizing: border-box;
-    background: var(--fill);
-    border-radius: 14px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
+  }
+
+  .para-fields {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
   .para-head {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-bottom: 8px;
     min-width: 0;
-  }
-
-  .para-num {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--text);
-    min-width: 18px;
   }
 
   .para-verse-select {
     appearance: none;
     flex: 1;
     min-width: 0;
-    height: 36px;
-    padding: 0 10px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--card);
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: none;
+    background: var(--fill);
     color: var(--text);
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+  }
+
+  .para-verse-select:focus {
+    box-shadow: 0 0 0 2px var(--key);
   }
 
   .para-tilde {
     color: var(--quiet);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
+    flex-shrink: 0;
   }
 
   .para-title-input {
+    appearance: none;
     width: 100%;
-    height: 40px;
-    padding: 0 12px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--card);
+    min-height: 44px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: none;
+    background: var(--fill);
     color: var(--text);
     font-family: inherit;
     font-size: 14px;
+    line-height: 1.5;
     box-sizing: border-box;
+    outline: none;
+  }
+
+  .para-title-input::placeholder {
+    color: var(--faint);
   }
 
   .para-title-input:focus {
-    outline: none;
-    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--key);
   }
 
   /* Thursday: pulled quote + comment cards */
@@ -2948,6 +2959,7 @@
       group.appendChild(label);
 
       const listEl = document.createElement('div');
+      listEl.className = 'num-list';
       const renderParagraphs = () => {
         listEl.innerHTML = '';
         const { minV, maxV } = getPassageVerseBounds();
@@ -2955,13 +2967,16 @@
           const card = document.createElement('div');
           card.className = 'para-card';
 
+          const num = document.createElement('span');
+          num.className = 'num-badge';
+          num.textContent = (i + 1) + '.';
+          card.appendChild(num);
+
+          const fieldsCol = document.createElement('div');
+          fieldsCol.className = 'para-fields';
+
           const head = document.createElement('div');
           head.className = 'para-head';
-
-          const num = document.createElement('span');
-          num.className = 'para-num';
-          num.textContent = (i + 1) + '.';
-          head.appendChild(num);
 
           const buildVerseSelect = (selectedVal, placeholderText) => {
             const sel = document.createElement('select');
@@ -3011,11 +3026,26 @@
           head.appendChild(startSel);
           head.appendChild(tilde);
           head.appendChild(endSel);
+          fieldsCol.appendChild(head);
+
+          const titleInput = document.createElement('input');
+          titleInput.type = 'text';
+          titleInput.className = 'para-title-input';
+          titleInput.placeholder = `${i + 1}번째 문단의 제목을 적어보세요`;
+          titleInput.value = p.title || '';
+          titleInput.addEventListener('input', () => {
+            p.title = titleInput.value;
+            saveWeekData(activeWeekId, weekData);
+            renderDayTabs();
+          });
+          fieldsCol.appendChild(titleInput);
+
+          card.appendChild(fieldsCol);
 
           if (monObj.paragraphs.length > 1) {
             const del = document.createElement('button');
             del.type = 'button';
-            del.className = 'num-del';
+            del.className = 'num-del-btn';
             del.setAttribute('aria-label', '문단 삭제');
             del.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>';
             del.addEventListener('click', () => {
@@ -3024,22 +3054,8 @@
               renderDayTabs();
               renderParagraphs();
             });
-            head.appendChild(del);
+            card.appendChild(del);
           }
-
-          card.appendChild(head);
-
-          const titleInput = document.createElement('input');
-          titleInput.type = 'text';
-          titleInput.className = 'para-title-input';
-          titleInput.placeholder = '이 문단의 제목을 붙여보세요';
-          titleInput.value = p.title || '';
-          titleInput.addEventListener('input', () => {
-            p.title = titleInput.value;
-            saveWeekData(activeWeekId, weekData);
-            renderDayTabs();
-          });
-          card.appendChild(titleInput);
 
           listEl.appendChild(card);
         });
