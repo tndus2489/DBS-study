@@ -1515,77 +1515,100 @@
     box-shadow: 0 0 0 2px var(--key);
   }
 
-  /* Thursday: pulled quote + comment cards */
+  /* Thursday: pulled quote + comment cards (matches other weekdays) */
   .thu-card {
-    background: var(--fill);
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 10px;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 12px;
   }
 
   .thu-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 6px;
+    margin-bottom: 6px;
   }
 
   .thu-num {
+    min-width: 24px;
     font-size: 14px;
     font-weight: 700;
-    color: var(--text);
+    color: var(--quiet);
+    text-align: center;
   }
 
   .thu-select {
     appearance: none;
     flex: 1;
     min-width: 0;
-    min-height: 40px;
+    min-height: 44px;
     border: none;
-    border-radius: 10px;
-    background: var(--card);
+    border-radius: 12px;
+    background: var(--fill);
     color: var(--text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 500;
-    padding: 0 10px;
+    padding: 0 12px;
     outline: none;
     cursor: pointer;
+  }
+
+  .thu-select:focus {
+    box-shadow: 0 0 0 2px var(--key);
   }
 
   .thu-quote-input {
     appearance: none;
     width: 100%;
     border: none;
-    border-radius: 10px;
-    background: var(--card);
+    border-radius: 12px;
+    background: var(--fill);
     color: var(--text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     line-height: 1.5;
-    padding: 10px 12px;
-    margin-bottom: 8px;
+    padding: 11px 12px;
+    margin-bottom: 6px;
     resize: none;
     overflow: hidden;
     outline: none;
+    box-sizing: border-box;
+  }
+
+  .thu-quote-input::placeholder {
+    color: var(--faint);
+  }
+
+  .thu-quote-input:focus {
+    box-shadow: 0 0 0 2px var(--key);
   }
 
   .thu-comment-input {
     appearance: none;
     width: 100%;
     border: none;
-    border-radius: 10px;
-    background: var(--card);
+    border-radius: 12px;
+    background: var(--fill);
     color: var(--text);
     font-family: inherit;
     font-size: 14px;
     line-height: 1.55;
-    padding: 10px 12px;
+    padding: 11px 12px;
     min-height: 82px;
     resize: vertical;
     outline: none;
+    box-sizing: border-box;
+  }
+
+  .thu-comment-input::placeholder {
+    color: var(--faint);
+  }
+
+  .thu-comment-input:focus {
+    box-shadow: 0 0 0 2px var(--key);
   }
 
   .narrative-area {
@@ -2044,7 +2067,9 @@
         { id: 'conjunction', label: '접속부사', hlColor: 'purple', placeholder: '그러나, 그러므로 등 핵심 접속부사를 적어보세요' },
         { id: 'command', label: '명령', hlColor: 'khaki', placeholder: '본문에 나온 명령이나 권면을 적어보세요' }
       ],
-      fields: []
+      fields: [
+        { id: 'summary', label: '정리', placeholder: '오늘 찾은 강조점을 문장으로 정리해 보세요', narrative: true }
+      ]
     },
     {
       key: 'thu', label: '목', name: '목요일', focus: '은혜와 교훈',
@@ -2767,7 +2792,8 @@
     if (dayKey === 'wed') {
       return ['repeat', 'contrast', 'conjunction', 'command'].some(k =>
         Array.isArray(dayObj[k]) && dayObj[k].some(t => typeof t === 'string' && t.trim().length > 0)
-      ) || (typeof dayObj.main === 'string' && dayObj.main.trim().length > 0);
+      ) || (typeof dayObj.summary === 'string' && dayObj.summary.trim().length > 0)
+        || (typeof dayObj.main === 'string' && dayObj.main.trim().length > 0);
     }
     if (dayKey === 'thu') {
       if (Array.isArray(dayObj.thuItems)) {
@@ -3332,15 +3358,17 @@
       }
 
       if (Array.isArray(d.bulletCategories)) {
+        const catEntries = [];
         d.bulletCategories.forEach(cat => {
           const arr = dayObj[cat.id];
           if (Array.isArray(arr)) {
             const items = arr.map(s => (typeof s === 'string' ? s.trim() : '')).filter(Boolean);
             if (items.length > 0) {
-              entries.push({ label: cat.label, val: items.map(s => `- ${s}`).join('\n') });
+              catEntries.push({ label: cat.label, val: items.map(s => `- ${s}`).join('\n') });
             }
           }
         });
+        if (catEntries.length > 0) entries.unshift(...catEntries);
       }
 
       if (d.thuCommentList && Array.isArray(dayObj.thuItems)) {
