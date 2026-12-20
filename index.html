@@ -2008,7 +2008,6 @@
     {
       key: 'mon', label: '월', name: '월요일', focus: '자세히 읽기',
       hasParagraphTitles: true,
-      hasReadChecks: true,
       numberedList: true,
       fields: []
     },
@@ -2739,7 +2738,6 @@
   function isDayFilled(dayKey) {
     const dayObj = (weekData.days && weekData.days[dayKey]) || {};
     if (dayKey === 'mon') {
-      if (Array.isArray(weekData.readChecks) && weekData.readChecks.some(Boolean)) return true;
       if (Array.isArray(dayObj.paragraphs) && dayObj.paragraphs.some(p => p && ((p.title && p.title.trim()) || p.startVerse > 0 || p.endVerse > 0))) return true;
       if (Array.isArray(dayObj.items) && dayObj.items.some(t => typeof t === 'string' && t.trim().length > 0)) return true;
       return typeof dayObj.main === 'string' && dayObj.main.trim().length > 0;
@@ -3069,35 +3067,6 @@
       dayFieldsEl.appendChild(group);
     }
 
-    if (dayDef.hasReadChecks) {
-      const group = document.createElement('div');
-      group.className = 'field-group';
-      const label = document.createElement('label');
-      label.className = 'field-label';
-      label.textContent = '본문 읽기 체크';
-      group.appendChild(label);
-
-      const checksWrap = document.createElement('div');
-      checksWrap.className = 'read-checks';
-      const checks = Array.isArray(weekData.readChecks) ? weekData.readChecks : [false, false, false];
-      ['1회 읽기', '2회 읽기', '3회 읽기'].forEach((text, i) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'check-chip' + (checks[i] ? ' checked' : '');
-        chip.innerHTML = (checks[i] ? '<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>' : '') + `<span>${text}</span>`;
-        chip.addEventListener('click', () => {
-          if (!Array.isArray(weekData.readChecks)) weekData.readChecks = [false, false, false];
-          weekData.readChecks[i] = !weekData.readChecks[i];
-          saveWeekData(activeWeekId, weekData);
-          renderDayTabs();
-          renderDayFields();
-        });
-        checksWrap.appendChild(chip);
-      });
-      group.appendChild(checksWrap);
-      dayFieldsEl.appendChild(group);
-    }
-
     if (dayDef.numberedList) {
       const monObj = weekData.days[dayDef.key];
       if (!Array.isArray(monObj.items)) {
@@ -3365,11 +3334,7 @@
         if (filledThu.length > 0) entries.push({ label: '은혜와 교훈', val: filledThu.join('\n\n') });
       }
 
-      const checks = d.hasReadChecks && Array.isArray(weekData.readChecks)
-        ? weekData.readChecks.filter(Boolean).length
-        : 0;
-
-      if (entries.length === 0 && checks === 0) return;
+      if (entries.length === 0) return;
       any = true;
 
       const sec = document.createElement('div');
@@ -3378,13 +3343,6 @@
       h.className = 'summary-day-title';
       h.textContent = `${d.name} · ${d.focus}`;
       sec.appendChild(h);
-
-      if (checks > 0) {
-        const item = document.createElement('div');
-        item.className = 'summary-item';
-        item.innerHTML = `<div class="summary-item-label">본문 읽기</div><div class="summary-item-val">${checks}회 완료</div>`;
-        sec.appendChild(item);
-      }
 
       entries.forEach(e => {
         const item = document.createElement('div');
@@ -3557,8 +3515,10 @@
     if (typeof d === 'object') {
       for (const v of Object.values(d)) {
         if (Array.isArray(v)) {
-          const hit = v.find(x => typeof x === 'string' && x.trim());
-          if (hit) return hit.trim();
+          const hitStr = v.find(x => typeof x === 'string' && x.trim());
+          if (hitStr) return hitStr.trim();
+          const hitPara = v.find(x => x && typeof x === 'object' && x.title && x.title.trim());
+          if (hitPara) return hitPara.title.trim();
         } else if (typeof v === 'string' && v.trim()) {
           return v.trim();
         }
@@ -3576,8 +3536,7 @@
       dayKeys.forEach((dk, idx) => {
         const ymd = addDaysStr(start, idx);
         const snippet = getDaySnippet(data, dk);
-        const hasRead = dk === 'mon' && Array.isArray(data.readChecks) && data.readChecks.some(Boolean);
-        if (snippet || hasRead) {
+        if (snippet) {
           if (!map[ymd]) map[ymd] = [];
           map[ymd].push({
             weekId: w.id,
@@ -3585,7 +3544,7 @@
             refText: data.ref ? formatRefText(data.ref) : '',
             dayKey: dk,
             dayDef: DAYS.find(x => x.key === dk),
-            snippet: snippet || '읽기 체크 완료'
+            snippet: snippet
           });
         }
       });
