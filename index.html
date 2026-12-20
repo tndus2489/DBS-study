@@ -2032,7 +2032,9 @@
         { id: 'son', label: '성자', hlColor: 'red', placeholder: '성자 예수님에 대해 알게 된 점' },
         { id: 'spirit', label: '성령', hlColor: 'yellow', placeholder: '성령님에 대해 알게 된 점' }
       ],
-      fields: []
+      fields: [
+        { id: 'summary', label: '정리', placeholder: '본문에서 찾은 하나님을 문장으로 정리해 보세요', narrative: true }
+      ]
     },
     {
       key: 'wed', label: '수', name: '수요일', focus: '강조점 찾기',
@@ -2759,7 +2761,8 @@
     if (dayKey === 'tue') {
       return ['father', 'son', 'spirit'].some(k =>
         Array.isArray(dayObj[k]) && dayObj[k].some(t => typeof t === 'string' && t.trim().length > 0)
-      ) || (typeof dayObj.main === 'string' && dayObj.main.trim().length > 0);
+      ) || (typeof dayObj.summary === 'string' && dayObj.summary.trim().length > 0)
+        || (typeof dayObj.main === 'string' && dayObj.main.trim().length > 0);
     }
     if (dayKey === 'wed') {
       return ['repeat', 'contrast', 'conjunction', 'command'].some(k =>
@@ -3315,15 +3318,17 @@
       }
 
       if (Array.isArray(d.numberedCategories)) {
+        const catEntries = [];
         d.numberedCategories.forEach(cat => {
           const arr = dayObj[cat.id];
           if (Array.isArray(arr)) {
             const numbered = arr.map(s => (typeof s === 'string' ? s.trim() : '')).filter(Boolean);
             if (numbered.length > 0) {
-              entries.push({ label: cat.label, val: numbered.map((s, idx) => `${idx + 1}. ${s}`).join('\n') });
+              catEntries.push({ label: cat.label, val: numbered.map((s, idx) => `${idx + 1}. ${s}`).join('\n') });
             }
           }
         });
+        if (catEntries.length > 0) entries.unshift(...catEntries);
       }
 
       if (Array.isArray(d.bulletCategories)) {
